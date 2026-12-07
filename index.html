@@ -255,13 +255,26 @@ function toast(m){
 $('toast').textContent=m;$('toast').classList.add('show');
 setTimeout(()=>$('toast').classList.remove('show'),2300);
 }
+
+/* FIXED: Tool creation remains safe after clearing the workspace. */
 function addObject(title,body){
-$('welcome').classList.add('hidden');
-const el=document.createElement('div');el.className='object';
-el.innerHTML='<h3></h3><div class="body"></div><div style="text-align:right;margin-top:8px"><button class="btn remove">Remove</button></div>';
-el.querySelector('h3').textContent=title;el.querySelector('.body').append(body);
-el.querySelector('.remove').onclick=()=>el.remove();
-$('objects').append(el);return el;
+  const welcome=$('welcome');
+  if(welcome) welcome.classList.add('hidden');
+
+  const el=document.createElement('div');
+  el.className='object';
+  el.innerHTML='<h3></h3><div class="body"></div><div style="text-align:right;margin-top:8px"><button class="btn remove">Remove</button></div>';
+  el.querySelector('h3').textContent=title;
+  el.querySelector('.body').append(body);
+  el.querySelector('.remove').onclick=()=>{
+    el.remove();
+    if(!$('objects').querySelector('.object')){
+      const welcome=$('welcome');
+      if(welcome) welcome.classList.remove('hidden');
+    }
+  };
+  $('objects').append(el);
+  return el;
 }
 function field(placeholder='Type here…'){
 const t=document.createElement('textarea');t.placeholder=placeholder;return t;
@@ -384,8 +397,21 @@ toast('Workspace downloaded.');
 $('save').onclick=saveWorkspace;$('download').onclick=downloadWorkspace;
 $('clearObjects').onclick=()=>$('confirm').classList.remove('hidden');
 $('cancelClear').onclick=()=>$('confirm').classList.add('hidden');
+
+/* FIXED: Clear only added objects; retain the welcome element for future use. */
 $('confirmClear').onclick=()=>{
-$('objects').innerHTML='';strokes=[];paint();$('confirm').classList.add('hidden');toast('Workspace cleared.');
+  $('objects').querySelectorAll('.object').forEach(el=>el.remove());
+
+  const welcome=$('welcome');
+  if(welcome) welcome.classList.remove('hidden');
+
+  strokes=[];
+  redo=[];
+  active=null;
+  paint();
+
+  $('confirm').classList.add('hidden');
+  toast('Workspace cleared. You can add teaching tools again.');
 };
 $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{
