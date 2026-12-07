@@ -1,90 +1,417 @@
+
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TME Teaching Studio — Full-Canvas Whiteboard</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TME Teaching Studio — Complete Interactive Preview</title>
 <style>
-:root{--red:#d52c43;--navy:#172633;--muted:#67737c;--line:#e5e7e8;--bg:#f7f7f6;--teal:#008e91}*{box-sizing:border-box}html,body{height:100%}body{margin:0;font:14px Arial,'Segoe UI',sans-serif;color:var(--navy);background:var(--bg)}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #83c9c7;outline-offset:2px}button:disabled{opacity:.4;cursor:default}.sitebar{height:63px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:32px;padding:0 26px}.brand{font-size:23px;font-weight:850;letter-spacing:-1px;white-space:nowrap}.brand b{font-size:28px;color:var(--red);margin-right:8px}.nav{display:flex;align-items:center;gap:8px}.nav span{padding:11px 14px;font-size:13px;font-weight:700}.nav .active{background:var(--red);border-radius:9px;color:#fff}.right{margin-left:auto;font-size:11px;color:#869098}.app{display:grid;grid-template-columns:263px minmax(0,1fr);height:calc(100dvh - 63px);min-height:430px}aside{background:#fcfaf9;border-right:1px solid var(--line);padding:24px 17px;overflow:auto}aside h2{margin:0 0 9px;font-size:23px;letter-spacing:-.6px}aside p{font-size:12px;line-height:1.5;color:var(--muted);margin:0 0 23px}.category{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:9px;padding:13px 11px;font-weight:740;color:var(--navy);margin:5px 0}.category.active{background:#fce8eb;color:#9f2337}.sub{margin:8px 0 16px 18px;display:grid;gap:6px}.sub button{border:0;background:transparent;text-align:left;font-size:12px;color:#4d5c67;padding:10px;border-radius:8px}.sub button.active{background:#fff;border:1px solid #e8d6d8;color:var(--red);font-weight:700}.content{padding:15px;min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px}.topbar{background:white;border:1px solid var(--line);border-radius:13px;padding:9px 15px;min-height:57px;display:flex;align-items:center;justify-content:space-between;gap:8px}.topbar strong{font-size:14px}.subtext{font-size:11px;color:var(--muted);margin-left:12px}.actions{display:flex;gap:8px;align-items:center}.btn{background:white;border:1px solid #dae0e3;border-radius:9px;padding:10px 13px;color:var(--navy);font-weight:720;font-size:12px}.btn:hover{background:#f7f8f8}.btn.red{background:var(--red);border-color:var(--red);color:#fff}.board{flex:1;min-height:0;background:#fff;border:1px solid #dfe4e7;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 18px #0c203008}.boardhead{min-height:51px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line)}.boardhead strong{font-size:14px}.boardhead .description{font-size:11px;color:var(--muted)}.boardtools{display:flex;gap:5px;align-items:center;flex-wrap:wrap;padding:9px 15px;border-bottom:1px solid var(--line);background:#fff}.tool{background:#fff;border:1px solid transparent;border-radius:8px;padding:9px 11px;font-size:12px;font-weight:700;color:#475762}.tool.active{background:#fae7e9;color:#a31f33;border-color:#f3d0d5}.divider{width:1px;background:#e2e5e7;height:23px;margin:0 4px}.swatch{width:23px;height:23px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #d5dbe0;margin:0 2px;padding:0}.swatch.active{box-shadow:0 0 0 2px #1b2b37}.width{width:65px;accent-color:var(--red)}.canvaswrap{position:relative;flex:1;min-height:160px;background:#fff;overflow:hidden}.canvaswrap.grid{background-image:linear-gradient(#dae2e644 1px,transparent 1px),linear-gradient(90deg,#dae2e644 1px,transparent 1px);background-size:24px 24px}.canvaswrap canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}.canvaswrap canvas.eraser{cursor:cell}.boardbottom{min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);color:#7b8790;padding:0 15px;font-size:11px;background:#fff}.boardbottom button{border:0;background:transparent;color:#5d6770;font-weight:700;font-size:11px}.hint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.notice{position:fixed;bottom:19px;left:50%;transform:translateX(-50%);border-radius:9px;background:#172633;color:#fff;padding:12px 16px;box-shadow:0 8px 25px #0003;font-size:12px;z-index:20;display:none}.notice.show{display:block}.mobile-toggle{display:none}@media(max-width:1000px){.app{grid-template-columns:215px minmax(0,1fr)}.subtext{display:none}.sitebar{gap:15px}}@media(max-width:740px){.sitebar{height:57px;padding:0 13px}.brand{font-size:18px}.brand b{font-size:21px}.nav span:not(.active),.right{display:none}.nav .active{font-size:11px;padding:9px}.app{display:block;height:calc(100dvh - 57px)}aside{display:none}.content{height:100%;padding:7px;gap:7px}.topbar{border-radius:10px;min-height:48px}.board{border-radius:11px}.boardhead{padding:9px 12px;min-height:42px}.boardhead .description{display:none}.boardtools{padding:6px 8px;gap:1px}.tool{padding:8px 7px;font-size:11px}.boardbottom{padding:0 9px}.btn{padding:8px;font-size:11px}.divider{margin:0 2px}.width{width:45px}}
-
-/* Presentation is a teaching mode, not a view-only mode. Keep every whiteboard tool usable. */
-body.presenting .sitebar,body.presenting aside,body.presenting .topbar,body.presenting .boardhead,body.presenting .boardbottom{display:none!important}
-body.presenting .app{display:block;height:100dvh;min-height:0}
-body.presenting .content{padding:0;gap:0;height:100dvh}
-body.presenting .board{height:100%;border:0;border-radius:0;box-shadow:none}
-body.presenting .boardtools{position:relative;z-index:2;min-height:55px;padding:8px 185px 8px 20px;box-shadow:0 2px 12px #1726330d;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}
-body.presenting .canvaswrap{flex:1;min-height:0}
-.exit-present{position:fixed;z-index:15;right:15px;top:9px;background:#fff;border:1px solid #d4dce1;box-shadow:0 4px 18px #152a421a;white-space:nowrap}
-body.presenting .tool,body.presenting .swatch,body.presenting .width{flex-shrink:0}
-@media(max-width:740px){body.presenting .boardtools{padding:9px 150px 9px 8px;min-height:55px}.exit-present{top:8px;right:7px;padding:9px 10px;font-size:11px}}
-
-/* Consistent in-app erase confirmation in normal and presentation mode */
-.confirm-backdrop{position:fixed;inset:0;background:#0b19299a;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
-.confirm-backdrop[hidden]{display:none!important}
-.confirm-dialog{background:#fff;width:min(100%,420px);padding:26px;border-radius:16px;border:1px solid #e7e9eb;box-shadow:0 20px 80px #08142240}
-.confirm-dialog h2{margin:0 0 10px;font-size:21px;letter-spacing:-.5px}
-.confirm-dialog p{margin:0 0 22px;color:#687680;line-height:1.55;font-size:13px}
-.confirm-actions{display:flex;justify-content:flex-end;gap:10px}
-.confirm-actions .danger{background:var(--red);border-color:var(--red);color:#fff}
-</style></head><body>
-<header class="sitebar"><div class="brand"><b>▣</b>TME</div><nav class="nav"><span>Curriculum Library</span><span class="active">Teaching Studio</span><span>My Workspaces</span></nav><span class="right">DESIGN REVIEW · TOOL 01 / 20</span></header>
-<div class="app"><aside><h2>Teaching Studio</h2><p>Create your own examples and demonstrations using flexible teaching tools.</p><button class="category active">✎ &nbsp; Create &amp; Explain</button><div class="sub"><button class="active">▣ &nbsp; Whiteboard</button><button id="sideSticky">▤ &nbsp; Sticky Notes</button><button id="sideText">T &nbsp; Text</button></div><button class="category">▦ &nbsp; Math Playground</button><button class="category">▤ &nbsp; Literacy Lab</button><button class="category">◉ &nbsp; Activities &amp; Engagement</button><button class="category">▱ &nbsp; Workspace Essentials</button></aside>
-<main class="content"><div class="topbar"><div><strong>Untitled Workspace</strong><span class="subtext">Whiteboard · Full teaching canvas</span></div><div class="actions"><button class="btn" id="resetDemo">Reset preview</button><button class="btn red" id="present" aria-pressed="false">Present</button></div></div>
-<section class="board" id="board"><div class="boardhead"><strong>Whiteboard</strong><span class="description">The entire canvas is yours. Present without losing access to teaching tools.</span></div><div class="boardtools">
-<button class="tool active" data-tool="pen">✎ Pen</button><button class="tool" data-tool="highlighter">▰ Highlight</button><button class="tool" data-tool="eraser">⌫ Eraser</button><span class="divider"></span>
-<button class="swatch active" data-color="#d52c43" title="Cherry red" aria-label="Cherry red" style="background:#d52c43"></button><button class="swatch" data-color="#172633" title="Navy" aria-label="Navy" style="background:#172633"></button><button class="swatch" data-color="#008e91" title="Turquoise" aria-label="Turquoise" style="background:#008e91"></button><button class="swatch" data-color="#f3b733" title="Yellow" aria-label="Yellow" style="background:#f3b733"></button>
-<label style="font-size:11px;color:#76828b;margin-left:5px">Size <input aria-label="Brush size" class="width" id="width" type="range" min="2" max="22" value="5"></label><span class="divider"></span><button class="tool" id="undo" title="Undo last change">↶ Undo</button><button class="tool" id="redo" title="Redo last change">↷ Redo</button><button class="tool" id="eraseAll" title="Erase every mark on the board">Erase All</button></div>
-<div class="canvaswrap" id="wrap"><canvas id="draw" aria-label="Full-size drawing whiteboard"></canvas></div><div class="boardbottom"><span class="hint">Present maximizes the canvas while keeping all teaching tools available · Erase All asks before clearing</span><button id="grid">Show grid</button></div></section></main></div>
-<div id="toast" class="notice" role="status"></div>
-<div class="confirm-backdrop" id="eraseConfirm" hidden>
-  <section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="eraseTitle" aria-describedby="eraseDescription">
-    <h2 id="eraseTitle">Erase the entire whiteboard?</h2>
-    <p id="eraseDescription">This removes all marks on your canvas. You can restore them with Undo.</p>
-    <div class="confirm-actions">
-      <button class="btn" id="cancelErase">Cancel</button>
-      <button class="btn danger" id="confirmErase">Erase everything</button>
-    </div>
-  </section>
+:root{--red:#d52c43;--navy:#172633;--muted:#687680;--line:#e5e8ea;--bg:#f7f7f6;--teal:#008e91;--yellow:#f3b733;--coral:#f08a78}
+*{box-sizing:border-box}
+body{margin:0;font:14px Arial,"Segoe UI",sans-serif;color:var(--navy);background:var(--bg)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #83c9c7;outline-offset:2px}
+.sitebar{height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;gap:25px}
+.brand{font-size:22px;font-weight:850;letter-spacing:-1px}
+.brand b{color:var(--red);font-size:27px;margin-right:8px}
+.nav{display:flex;gap:7px}
+.nav span{padding:10px 13px;font-size:12px;font-weight:700;border-radius:8px}
+.nav .active{background:var(--red);color:white}
+.right{margin-left:auto;color:#8a949b;font-size:10px;letter-spacing:.6px}
+.app{display:grid;grid-template-columns:255px minmax(0,1fr);height:calc(100dvh - 62px);min-height:520px}
+aside{background:#fcfaf9;border-right:1px solid var(--line);padding:20px 14px;overflow:auto}
+aside h2{font-size:22px;margin:0 0 5px}
+aside p{font-size:11px;color:var(--muted);line-height:1.5;margin:0 0 16px}
+.search{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin-bottom:14px}
+.cat{width:100%;border:0;background:none;text-align:left;padding:10px;border-radius:8px;font-weight:750;color:#42515c;margin:2px 0}
+.cat.active{background:#fce8eb;color:#a31f33}
+.tool-list{display:grid;gap:3px;margin:4px 0 12px 12px}
+.tool-link{border:0;background:transparent;text-align:left;padding:8px;border-radius:7px;color:#56636c;font-size:11px}
+.tool-link:hover,.tool-link.active{background:#fff;border:1px solid #eadadd;color:var(--red);font-weight:700}
+main{padding:14px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.topbar{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:55px}
+.topbar strong{font-size:14px}
+.sub{font-size:11px;color:var(--muted);margin-left:10px}
+.actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.btn{background:#fff;border:1px solid #dce1e4;border-radius:8px;padding:9px 12px;font-size:11px;font-weight:750;color:var(--navy)}
+.btn.red{background:var(--red);border-color:var(--red);color:white}
+.btn:hover{filter:brightness(.98)}
+.stage{background:#fff;border:1px solid #dfe4e7;border-radius:14px;flex:1;min-height:0;overflow:auto;position:relative}
+.stagehead{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--line);gap:10px}
+.stagehead strong{font-size:13px}
+.stagehead small{color:var(--muted);font-size:11px}
+.canvas{min-height:calc(100% - 48px);position:relative;padding:16px;background:#fff;overflow:auto}
+.canvas.grid{background-image:linear-gradient(#dae2e644 1px,transparent 1px),linear-gradient(90deg,#dae2e644 1px,transparent 1px);background-size:24px 24px}
+#draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:1;cursor:crosshair}
+.canvas-tools{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:5px;flex-wrap:wrap;background:#ffffffed;border:1px solid var(--line);border-radius:10px;padding:7px;margin-bottom:12px;width:max-content;max-width:100%}
+.toolbtn{border:1px solid transparent;background:white;border-radius:7px;padding:8px 9px;font-size:11px;font-weight:700;color:#4d5c67}
+.toolbtn.active{background:#fae7e9;color:#a31f33;border-color:#f3d0d5}
+.swatch{width:20px;height:20px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #ccd3d8;padding:0}
+.objects{position:relative;z-index:2;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;pointer-events:none}
+.object{pointer-events:auto;background:white;border:1px solid #dce1e4;border-radius:10px;padding:13px;min-width:180px;max-width:320px;box-shadow:0 4px 16px #1726330b}
+.object h3{margin:0 0 9px;font-size:13px}
+.object textarea,.object input[type=text]{width:100%;border:1px solid var(--line);border-radius:7px;padding:8px;font-size:12px}
+.object textarea{min-height:75px;resize:vertical}
+.object .small{font-size:10px;color:var(--muted)}
+.object button{margin:3px 3px 0 0}
+.toolbar{display:flex;gap:5px;flex-wrap:wrap}
+.hidden{display:none!important}
+.welcome{max-width:780px;margin:8vh auto;text-align:center;padding:25px}
+.welcome h1{font-size:clamp(28px,4vw,42px);letter-spacing:-1.8px;margin:0 0 9px}
+.welcome p{color:var(--muted);line-height:1.6}
+.startcards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px;text-align:left}
+.startcard{border:1px solid var(--line);border-radius:12px;padding:17px;background:#fff}
+.startcard b{display:block;margin:9px 0 5px}
+.startcard span{font-size:11px;color:var(--muted);line-height:1.4}
+.notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#172633;color:white;border-radius:9px;padding:11px 15px;font-size:12px;z-index:30;display:none}
+.notice.show{display:block}
+.modal{position:fixed;inset:0;background:#0b19299a;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px}
+.dialog{width:min(100%,430px);background:white;border-radius:15px;padding:24px;box-shadow:0 20px 80px #08142240}
+.dialog h2{margin:0 0 10px}
+.dialog p{color:var(--muted);font-size:13px;line-height:1.55}
+.dialog .actions{justify-content:flex-end;margin-top:18px}
+.timer-display{font-size:clamp(60px,12vw,108px);font-weight:760;letter-spacing:-5px;font-variant-numeric:tabular-nums;text-align:center;margin:20px 0}
+.timer-center{max-width:650px;margin:35px auto;text-align:center}
+.timer-presets{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:18px}
+.tile{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:44px;padding:7px 10px;background:#fff;border:1px solid var(--line);border-radius:7px;margin:4px;font-weight:750}
+.presenting .sitebar,.presenting aside,.presenting .topbar{display:none}
+.presenting .app{display:block;height:100dvh}
+.presenting main{height:100dvh;padding:0}
+.presenting .stage{border:0;border-radius:0}
+.presenting .stagehead{display:none}
+.presenting .canvas-tools{position:fixed;top:10px;left:10px;right:125px;width:auto;overflow-x:auto;flex-wrap:nowrap}
+.presenting .canvas{padding-top:70px}
+.exit{position:fixed;z-index:20;right:12px;top:10px}
+@media(max-width:760px){
+.sitebar{padding:0 12px;height:55px}
+.brand{font-size:18px}
+.nav span:not(.active),.right{display:none}
+.app{display:block;height:calc(100dvh - 55px)}
+aside{display:none}
+main{padding:7px;gap:7px}
+.topbar{padding:8px}
+.sub{display:none}
+.startcards{grid-template-columns:1fr}
+.canvas-tools{width:100%}
+.toolbtn{padding:8px 7px}
+.object{max-width:100%;min-width:150px}
+}
+</style>
+</head>
+<body>
+<header class="sitebar">
+<div class="brand"><b>▣</b>TME</div>
+<nav class="nav"><span>Curriculum Library</span><span class="active">Teaching Studio</span><span>My Workspaces</span></nav>
+<span class="right">COMPLETE INTERACTIVE PREVIEW · 20 TOOLS</span>
+</header>
+<div class="app">
+<aside>
+<h2>Teaching Studio</h2>
+<p>Create examples, demonstrations, and activities using your own teaching tools.</p>
+<input class="search" id="search" placeholder="Find a teaching tool…">
+<div id="categories"></div>
+</aside>
+<main>
+<div class="topbar">
+<div><strong id="workspaceName">Untitled Workspace</strong><span class="sub" id="toolSubtitle">Choose a tool to get started</span></div>
+<div class="actions"><button class="btn" id="save">Save</button><button class="btn" id="download">Download</button><button class="btn" id="present">Present</button></div>
+</div>
+<section class="stage">
+<div class="stagehead">
+<div><strong id="stageTitle">Your teaching canvas</strong><br><small id="stageDesc">Start with a tool, or add several tools to the same workspace.</small></div>
+<div class="actions"><button class="btn" id="gridBtn">Show grid</button><button class="btn" id="clearObjects">Clear workspace</button></div>
+</div>
+<div class="canvas" id="canvas">
+<div class="canvas-tools" id="whiteboardTools">
+<button class="toolbtn active" data-draw="pen">✎ Pen</button><button class="toolbtn" data-draw="highlighter">▰ Highlight</button><button class="toolbtn" data-draw="eraser">⌫ Eraser</button>
+<span style="width:1px;height:22px;background:#e2e5e7"></span>
+<button class="swatch" data-color="#d52c43" style="background:#d52c43"></button><button class="swatch" data-color="#172633" style="background:#172633"></button><button class="swatch" data-color="#008e91" style="background:#008e91"></button><button class="swatch" data-color="#f3b733" style="background:#f3b733"></button>
+<label class="small">Size <input id="brush" type="range" min="2" max="22" value="5"></label>
+<button class="toolbtn" id="undo">Undo</button><button class="toolbtn" id="redo">Redo</button><button class="toolbtn" id="eraseAll">Erase All</button>
+</div>
+<canvas id="draw"></canvas>
+<div class="objects" id="objects">
+<div class="welcome" id="welcome">
+<h1>A workspace for the way you teach.</h1>
+<p>Start with a blank canvas, add a tool, or combine several tools to create your own examples and activities.</p>
+<div class="startcards">
+<div class="startcard"><b>＋ Add a Tool</b><span>Choose from the teaching tools in the sidebar.</span></div>
+<div class="startcard"><b>▤ Choose a Template</b><span>Start with an optional structure for your activity.</span></div>
+<div class="startcard"><b>↗ Open a Workspace</b><span>Import a previously downloaded workspace.</span></div>
+</div>
+<div style="margin-top:20px">
+<button class="btn" id="templateBtn">Choose a template</button>
+<button class="btn" id="importBtn">Import workspace</button>
+<input type="file" id="importFile" accept=".json" hidden>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+</div>
+<div class="notice" id="toast" role="status"></div>
+<div class="modal hidden" id="confirm">
+<div class="dialog">
+<h2>Clear this workspace?</h2>
+<p>This removes the objects currently on the canvas. Your saved workspace file will not be changed.</p>
+<div class="actions"><button class="btn" id="cancelClear">Cancel</button><button class="btn red" id="confirmClear">Clear workspace</button></div>
+</div>
 </div>
 <script>
-(()=>{const $=id=>document.getElementById(id),wrap=$('wrap'),canvas=$('draw'),ctx=canvas.getContext('2d');let tool='pen',color='#d52c43',width=5,strokes=[],redo=[],active=null,grid=false,present=false;let clearUndo=null,toastTimer;
-function notify(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}
-function rect(){return canvas.getBoundingClientRect()}
-function size(){const r=wrap.getBoundingClientRect();const w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height)),d=window.devicePixelRatio||1;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);paint()}
-function drawStroke(s){if(!s.points.length)return;const r=rect(),w=r.width,h=r.height;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=s.color;ctx.lineWidth=s.width;ctx.globalAlpha=s.tool==='highlighter'?.38:1;ctx.globalCompositeOperation=s.tool==='eraser'?'destination-out':'source-over';ctx.beginPath();s.points.forEach((p,i)=>{const x=p[0]*w,y=p[1]*h;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});if(s.points.length===1){const p=s.points[0];ctx.lineTo(p[0]*w+.1,p[1]*h+.1)}ctx.stroke();ctx.restore()}
-function paint(){ctx.clearRect(0,0,canvas.width,canvas.height);strokes.forEach(drawStroke);if(active)drawStroke(active)}
-function point(e){const r=rect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]}
-canvas.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;active={tool,color,width:tool==='highlighter'?Math.max(width*3,14):tool==='eraser'?Math.max(width*4,20):width,points:[point(e)]};canvas.setPointerCapture(e.pointerId);paint()});canvas.addEventListener('pointermove',e=>{if(!active)return;active.points.push(point(e));paint()});function up(){if(!active)return;strokes.push(active);active=null;redo=[];clearUndo=null;paint()}canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
-document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(t=>t.classList.toggle('active',t===b));canvas.classList.toggle('eraser',tool==='eraser')});document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{color=b.dataset.color;document.querySelectorAll('[data-color]').forEach(t=>t.classList.toggle('active',t===b))});$('width').oninput=e=>width=+e.target.value;
-$('undo').onclick=()=>{if(clearUndo){strokes=clearUndo;clearUndo=null;paint();notify('Erased marks restored.');return}if(strokes.length){redo.push(strokes.pop());paint()}};$('redo').onclick=()=>{if(redo.length){strokes.push(redo.pop());paint()}};
-const eraseDialog=$('eraseConfirm'),eraseButton=$('eraseAll');
-function hideEraseDialog(){eraseDialog.hidden=true;eraseButton.focus()}
-eraseButton.onclick=()=>{
-  if(active){strokes.push(active);active=null;paint()}
-  if(!strokes.length){notify('The whiteboard is already empty.');return}
-  eraseDialog.hidden=false;
-  $('cancelErase').focus();
+(()=>{
+const $=id=>document.getElementById(id);
+const groups={
+"Create & Explain":["Scratchpad / Whiteboard","Sticky Notes","Graphic Organizers","Split-Screen Teaching","Session Notes","Teacher Pointer / Laser Trail","Equation Editor"],
+"Math Playground":["Virtual Math Manipulatives","Interactive Graphing Plane","On-screen Ruler & Protractor"],
+"Literacy Lab":["Word Builder / Letter Tiles","Reading Guide / Focus Strip"],
+"Activities & Engagement":["Countdown Timer / Stopwatch","Quick Poll / Multiple Choice","Traffic Light / Understanding Check","Random Picker","Live Student Response Board"],
+"Workspace Essentials":["Lesson Bookmarks","Export Teaching Workspace","Teaching Workspace Presets"]
 };
-$('cancelErase').onclick=hideEraseDialog;
-$('confirmErase').onclick=()=>{
-  clearUndo=strokes.slice();strokes=[];redo=[];paint();
-  hideEraseDialog();notify('Whiteboard erased. Use Undo to restore your marks.');
+const descriptions={
+"Scratchpad / Whiteboard":"Draw, annotate, and explain directly on the shared teaching canvas.",
+"Sticky Notes":"Add movable notes for prompts, reminders, or worked examples.",
+"Graphic Organizers":"Build simple organizers for comparing, sequencing, and brainstorming.",
+"Split-Screen Teaching":"Keep two teaching areas visible side by side.",
+"Session Notes":"Record private tutor notes for the session.",
+"Teacher Pointer / Laser Trail":"Highlight a position on the canvas for a student to follow.",
+"Equation Editor":"Compose and display mathematical expressions.",
+"Virtual Math Manipulatives":"Use counters, fraction bars, and base-ten blocks to demonstrate concepts.",
+"Interactive Graphing Plane":"Plot points and explore coordinates on a graph.",
+"On-screen Ruler & Protractor":"Use measurement guides during geometry activities.",
+"Word Builder / Letter Tiles":"Arrange letters and build words with movable tiles.",
+"Reading Guide / Focus Strip":"Use a focus strip to guide reading line by line.",
+"Countdown Timer / Stopwatch":"Time activities or measure elapsed time.",
+"Quick Poll / Multiple Choice":"Create a question and reveal answer choices.",
+"Traffic Light / Understanding Check":"Let learners indicate how confident they feel.",
+"Random Picker":"Randomly select a name or item from your list.",
+"Live Student Response Board":"Preview a response board; real multi-user participation requires a connected service.",
+"Lesson Bookmarks":"Save useful page references or lesson locations.",
+"Export Teaching Workspace":"Download an editable copy of this workspace.",
+"Teaching Workspace Presets":"Start from a blank, math, literacy, or discussion layout."
 };
-eraseDialog.addEventListener('click',e=>{if(e.target===eraseDialog)hideEraseDialog()});
-$('grid').onclick=()=>{grid=!grid;wrap.classList.toggle('grid',grid);$('grid').textContent=grid?'Hide grid':'Show grid'};
-$('resetDemo').onclick=()=>{if(!confirm('Reset this design preview?'))return;strokes=[];redo=[];active=null;clearUndo=null;paint();notify('Preview reset.')} ;
-function setPresentationMode(on){
-  present=on;
-  document.body.classList.toggle('presenting',on);
-  $('present').textContent=on?'Exit presentation':'Present';
-  $('present').setAttribute('aria-pressed',String(on));
-  const exit=document.getElementById('exitPresent');
-  if(on&&!exit){
-    const btn=document.createElement('button');btn.id='exitPresent';btn.className='btn exit-present';
-    btn.textContent='↙ Exit presentation';btn.title='Return to the full Teaching Studio';
-    btn.onclick=()=>setPresentationMode(false);document.body.appendChild(btn);
-  } else if(!on&&exit){exit.remove()}
-  requestAnimationFrame(size);
-  setTimeout(size,80);
+const cats=$('categories');
+Object.entries(groups).forEach(([g,items])=>{
+const b=document.createElement('button');
+b.className='cat';b.textContent=g;b.onclick=()=>b.classList.toggle('active');cats.append(b);
+const list=document.createElement('div');list.className='tool-list';
+items.forEach(name=>{
+const x=document.createElement('button');x.className='tool-link';x.textContent=name;x.dataset.tool=name;x.onclick=()=>addTool(name);list.append(x);
+});
+cats.append(list);
+});
+$('search').oninput=e=>{
+const q=e.target.value.toLowerCase();
+document.querySelectorAll('.tool-link').forEach(b=>b.classList.toggle('hidden',!b.textContent.toLowerCase().includes(q)));
+};
+let currentColor='#d52c43',drawTool='pen',brush=5,strokes=[],redo=[],active=null,grid=false;
+const canvas=$('draw'),ctx=canvas.getContext('2d'),wrap=$('canvas');
+function resize(){
+const r=wrap.getBoundingClientRect(),d=devicePixelRatio||1;
+canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));
+ctx.setTransform(d,0,0,d,0,0);paint();
 }
-$('present').onclick=()=>setPresentationMode(!present);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!eraseDialog.hidden){hideEraseDialog();return}if(e.key==='Escape'&&present)setPresentationMode(false)});
-$('sideSticky').onclick=()=>notify('Sticky Notes will get its own individual design review.');$('sideText').onclick=()=>notify('Text tools will be reviewed separately.');document.querySelectorAll('.category:not(.active)').forEach(b=>b.onclick=()=>notify('Today we are reviewing the Whiteboard design only.'));
-new ResizeObserver(size).observe(wrap);size();})();
-</script></body></html>
+function paint(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+strokes.forEach(s=>stroke(s));if(active)stroke(active);
+}
+function stroke(s){
+const r=wrap.getBoundingClientRect();
+ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=s.color;ctx.lineWidth=s.width;
+ctx.globalAlpha=s.tool==='highlighter'?.35:1;
+ctx.globalCompositeOperation=s.tool==='eraser'?'destination-out':'source-over';
+ctx.beginPath();
+s.points.forEach((p,i)=>i?ctx.lineTo(p[0]*r.width,p[1]*r.height):ctx.moveTo(p[0]*r.width,p[1]*r.height));
+ctx.stroke();ctx.restore();
+}
+canvas.onpointerdown=e=>{
+const r=canvas.getBoundingClientRect();
+active={tool:drawTool,color:currentColor,width:drawTool==='eraser'?brush*4:drawTool==='highlighter'?brush*3:brush,points:[[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]]};
+canvas.setPointerCapture(e.pointerId);
+};
+canvas.onpointermove=e=>{
+if(!active)return;const r=canvas.getBoundingClientRect();
+active.points.push([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]);paint();
+};
+canvas.onpointerup=()=>{
+if(active){strokes.push(active);active=null;redo=[];paint();}
+};
+document.querySelectorAll('[data-draw]').forEach(b=>b.onclick=()=>{
+drawTool=b.dataset.draw;document.querySelectorAll('[data-draw]').forEach(x=>x.classList.toggle('active',x===b));
+});
+document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>currentColor=b.dataset.color);
+$('brush').oninput=e=>brush=+e.target.value;
+$('undo').onclick=()=>{if(strokes.length){redo.push(strokes.pop());paint();}};
+$('redo').onclick=()=>{if(redo.length){strokes.push(redo.pop());paint();}};
+$('eraseAll').onclick=()=>{
+if(!strokes.length){toast('The whiteboard is already empty.');return;}
+if(confirm('Erase all whiteboard marks?')){strokes=[];redo=[];paint();}
+};
+$('gridBtn').onclick=()=>{
+grid=!grid;wrap.classList.toggle('grid',grid);$('gridBtn').textContent=grid?'Hide grid':'Show grid';
+};
+function toast(m){
+$('toast').textContent=m;$('toast').classList.add('show');
+setTimeout(()=>$('toast').classList.remove('show'),2300);
+}
+function addObject(title,body){
+$('welcome').classList.add('hidden');
+const el=document.createElement('div');el.className='object';
+el.innerHTML='<h3></h3><div class="body"></div><div style="text-align:right;margin-top:8px"><button class="btn remove">Remove</button></div>';
+el.querySelector('h3').textContent=title;el.querySelector('.body').append(body);
+el.querySelector('.remove').onclick=()=>el.remove();
+$('objects').append(el);return el;
+}
+function field(placeholder='Type here…'){
+const t=document.createElement('textarea');t.placeholder=placeholder;return t;
+}
+function button(label,fn){
+const b=document.createElement('button');b.className='btn';b.textContent=label;b.onclick=fn;return b;
+}
+function addTool(name){
+document.querySelectorAll('.tool-link').forEach(b=>b.classList.toggle('active',b.dataset.tool===name));
+$('toolSubtitle').textContent=name;$('stageTitle').textContent=name;$('stageDesc').textContent=descriptions[name]||'Teaching tool';
+let body=document.createElement('div');
+if(name.includes('Whiteboard')){
+toast('The full-canvas whiteboard is already active. Use the canvas toolbar.');return;
+}
+if(name.includes('Sticky Notes')){
+body=field('Write a teaching note…');body.style.background='#fff7d9';body.style.minHeight='115px';
+}
+else if(name.includes('Timer')){
+body.innerHTML='<div class="timer-display" style="font-size:48px;margin:12px 0">05:00</div>';
+let d=300,rem=300,run=false,iv=null;const disp=body.firstChild;
+body.append(button('Start / Pause',()=>{
+if(run){clearInterval(iv);run=false;return;}
+run=true;iv=setInterval(()=>{
+rem=Math.max(0,rem-1);disp.textContent=String(Math.floor(rem/60)).padStart(2,'0')+':'+String(rem%60).padStart(2,'0');
+if(!rem){clearInterval(iv);run=false;toast("Time's up!");}
+},1000);
+}),button('Reset',()=>{clearInterval(iv);run=false;rem=d;disp.textContent='05:00';}));
+}
+else if(name.includes('Word Builder')){
+body.innerHTML='<div class="toolbar"></div>';const row=body.firstChild;
+['A','E','I','O','U','S','T','M','P'].forEach(l=>{
+const x=document.createElement('button');x.className='tile';x.textContent=l;x.onclick=()=>toast('Letter '+l+' selected');row.append(x);
+});
+body.append(field('Build or write a word…'));
+}
+else if(name.includes('Math Manipulatives')){
+body.innerHTML='<div class="toolbar"></div>';
+['＋ Counter','Fraction bar','Base-ten block'].forEach((l,i)=>body.firstChild.append(button(l,()=>{
+const x=document.createElement('span');x.className='tile';x.textContent=['●','⅟₂','▦'][i];body.append(x);
+})));
+}
+else if(name.includes('Graphing')){
+body.innerHTML='<div style="height:150px;background-image:linear-gradient(#dfe5e8 1px,transparent 1px),linear-gradient(90deg,#dfe5e8 1px,transparent 1px);background-size:20px 20px;border:1px solid #dfe5e8;border-radius:7px"></div>';
+body.append(field('Point coordinates or notes…'));
+}
+else if(name.includes('Graphic Organizers')){
+body.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div>';
+['Main idea','Detail 1','Detail 2','Conclusion'].forEach(t=>{
+const x=document.createElement('div');x.innerHTML='<b></b>';x.querySelector('b').textContent=t;
+x.style.cssText='border:1px solid #dce1e4;padding:8px;border-radius:7px';x.append(field('Add ideas…'));body.firstChild.append(x);
+});
+}
+else if(name.includes('Poll')||name.includes('Traffic Light')){
+body.append(field('Enter your question…'));
+['A','B','C','D'].forEach(l=>{
+const x=document.createElement('input');x.type='text';x.placeholder='Answer '+l;
+x.style.cssText='display:block;margin:5px 0;padding:7px;width:100%';body.append(x);
+});
+}
+else if(name.includes('Random Picker')){
+body.append(field('Enter one name or item per line…'));
+body.append(button('Pick randomly',()=>{
+const vals=body.querySelector('textarea').value.split('\n').filter(Boolean);
+toast(vals.length?('Selected: '+vals[Math.floor(Math.random()*vals.length)]):'Add names or items first.');
+}));
+}
+else if(name.includes('Session Notes')){
+body.append(field('Private tutor notes for this session…'));
+}
+else if(name.includes('Reading Guide')){
+body.append(field('Paste or type reading text here…'));
+body.append(button('Focus next line',()=>toast('Focus moved to the next line.')));
+}
+else if(name.includes('Equation')){
+body.append(field('Type an equation, e.g. 2x + 3 = 7'));
+body.append(button('Insert example',()=>body.querySelector('textarea').value+='  =  '));
+}
+else if(name.includes('Split-Screen')){
+body.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px"><div></div><div></div></div>';
+body.firstChild.children[0].append(field('Left teaching area…'));
+body.firstChild.children[1].append(field('Right teaching area…'));
+}
+else if(name.includes('Ruler')){
+body.innerHTML='<div style="height:45px;border-bottom:2px solid #172633;background:repeating-linear-gradient(90deg,transparent 0 9px,#172633 10px 11px);display:flex;align-items:end;justify-content:space-between;font-size:10px">0&nbsp;&nbsp;1&nbsp;&nbsp;2&nbsp;&nbsp;3&nbsp;&nbsp;4&nbsp;&nbsp;5&nbsp;&nbsp;6&nbsp;&nbsp;7&nbsp;&nbsp;8&nbsp;&nbsp;9&nbsp;&nbsp;10</div>';
+}
+else if(name.includes('Bookmark')){
+body.append(field('Lesson title, page, or resource reference…'));
+}
+else if(name.includes('Preset')){
+['Blank','Math example','Literacy activity','Discussion'].forEach(t=>body.append(button(t,()=>toast(t+' preset selected.'))));
+}
+else if(name.includes('Export')){
+body.append(button('Download workspace JSON',downloadWorkspace));
+}
+else if(name.includes('Live Student')){
+body.innerHTML='<p class="small">Local demonstration only. Real-time student participation requires a connected backend.</p>';
+body.append(field('Sample student response…'));
+}
+else if(name.includes('Pointer')){
+body.append(button('Show pointer',()=>toast('Move your cursor over the canvas to point.')));
+}
+else{
+body.append(field('Add your example or instructions…'));
+}
+addObject(name,body);toast(name+' added to workspace.');
+}
+function workspaceData(){
+return {version:1,objects:[...$('objects').querySelectorAll('.object')].map(o=>({title:o.querySelector('h3').textContent,content:[...o.querySelectorAll('textarea,input')].map(x=>x.value)})),strokes};
+}
+function saveWorkspace(){
+localStorage.setItem('tme-studio-workspace',JSON.stringify(workspaceData()));
+toast('Workspace saved on this device.');
+}
+function downloadWorkspace(){
+const a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([JSON.stringify(workspaceData(),null,2)],{type:'application/json'}));
+a.download='tme-teaching-workspace.json';a.click();URL.revokeObjectURL(a.href);
+toast('Workspace downloaded.');
+}
+$('save').onclick=saveWorkspace;$('download').onclick=downloadWorkspace;
+$('clearObjects').onclick=()=>$('confirm').classList.remove('hidden');
+$('cancelClear').onclick=()=>$('confirm').classList.add('hidden');
+$('confirmClear').onclick=()=>{
+$('objects').innerHTML='';strokes=[];paint();$('confirm').classList.add('hidden');toast('Workspace cleared.');
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{
+const f=e.target.files[0];if(!f)return;
+try{
+const d=JSON.parse(await f.text());
+(d.objects||[]).forEach(o=>{const b=field();b.value=(o.content||[]).join('\n');addObject(o.title,b);});
+strokes=d.strokes||[];paint();toast('Workspace imported.');
+}catch{toast('Could not read that workspace file.');}
+};
+$('templateBtn').onclick=()=>{
+addTool('Graphic Organizers');addTool('Session Notes');toast('Starter structure added.');
+};
+let presenting=false;
+$('present').onclick=()=>{
+presenting=!presenting;document.body.classList.toggle('presenting',presenting);
+$('present').textContent=presenting?'Exit presentation':'Present';
+let ex=$('exitPresent');
+if(presenting&&!ex){
+ex=document.createElement('button');ex.id='exitPresent';ex.className='btn exit red';ex.textContent='Exit presentation';
+ex.onclick=()=>$('present').click();document.body.append(ex);
+}else if(!presenting&&ex)ex.remove();
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&presenting)$('present').click();});
+new ResizeObserver(resize).observe(wrap);resize();
+})();
+</script>
+</body>
+</html>
