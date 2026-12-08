@@ -2,1225 +2,315 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TME Teaching Studio</title>
-
 <style>
-:root {
-  --red: #d52c43;
-  --red-light: #fcebed;
-  --teal: #008e91;
-  --ink: #172633;
-  --muted: #74818b;
-  --line: #e5e9eb;
-  --background: #f7f8f8;
-  --white: #ffffff;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html, body {
-  margin: 0;
-  width: 100%;
-  height: 100%;
-}
-
-body {
-  font-family: Arial, "Segoe UI", sans-serif;
-  background: var(--background);
-  color: var(--ink);
-  font-size: 14px;
-}
-
-button, input, textarea {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible {
-  outline: 3px solid #83c9c7;
-  outline-offset: 2px;
-}
-
-button:disabled {
-  opacity: .45;
-  cursor: default;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-/* HEADER */
-
-.site-header {
-  height: 64px;
-  background: white;
-  border-bottom: 1px solid var(--line);
-  padding: 0 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.brand-name {
-  font-size: 25px;
-  font-weight: 850;
-  letter-spacing: -1.5px;
-}
-
-.brand-name span {
-  color: var(--red);
-}
-
-.brand-divider {
-  height: 25px;
-  width: 1px;
-  background: var(--line);
-}
-
-.brand-section {
-  font-size: 12px;
-  font-weight: 750;
-  letter-spacing: .2px;
-}
-
-.header-note {
-  font-size: 11px;
-  color: var(--muted);
-}
-
-/* OVERALL LAYOUT */
-
-.app {
-  height: calc(100dvh - 64px);
-  min-height: 440px;
-  display: grid;
-  grid-template-columns: 235px minmax(0, 1fr);
-}
-
-.sidebar {
-  background: #fcfbfa;
-  border-right: 1px solid var(--line);
-  padding: 26px 17px;
-  overflow-y: auto;
-}
-
-.sidebar-title {
-  font-size: 21px;
-  font-weight: 800;
-  letter-spacing: -.6px;
-  margin-bottom: 7px;
-}
-
-.sidebar-description {
-  font-size: 12px;
-  line-height: 1.65;
-  color: var(--muted);
-  margin: 0 0 30px;
-}
-
-.sidebar-label {
-  text-transform: uppercase;
-  font-size: 10px;
-  font-weight: 850;
-  letter-spacing: 1.5px;
-  color: #9ca5ab;
-  margin: 0 0 11px;
-}
-
-.add-tool {
-  width: 100%;
-  min-height: 49px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px;
-  margin-bottom: 6px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  background: transparent;
-  text-align: left;
-  color: #41515c;
-  font-size: 13px;
-  font-weight: 750;
-  transition: background .15s, border-color .15s;
-}
-
-.add-tool:hover {
-  background: white;
-  border-color: var(--line);
-}
-
-.add-icon {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  border-radius: 8px;
-  background: #f5e8e9;
-  color: var(--red);
-  font-size: 17px;
-  font-weight: 800;
-}
-
-.add-tool.spotlight-button .add-icon {
-  background: #eaf5f4;
-  color: var(--teal);
-}
-
-.sidebar-hint {
-  margin-top: 28px;
-  border-top: 1px solid var(--line);
-  padding-top: 18px;
-  color: #89949c;
-  font-size: 11px;
-  line-height: 1.7;
-}
-
-/* MAIN WORKSPACE */
-
-.main {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  padding: 15px;
-  gap: 12px;
-}
-
-.workspace-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 11px 16px;
-  min-height: 63px;
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-
-.workspace-name {
-  font-size: 14px;
-  font-weight: 800;
-  display: block;
-}
-
-.save-status {
-  display: block;
-  margin-top: 5px;
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.btn {
-  border: 1px solid #dce2e6;
-  border-radius: 8px;
-  background: white;
-  color: var(--ink);
-  padding: 9px 12px;
-  font-size: 12px;
-  font-weight: 750;
-  white-space: nowrap;
-}
-
-.btn:hover {
-  background: #f8fafb;
-}
-
-.btn-primary {
-  background: var(--red);
-  border-color: var(--red);
-  color: white;
-}
-
-.btn-primary:hover {
-  background: #bd263b;
-}
-
-.btn-danger {
-  color: #b6273d;
-}
-
-/* TEACHING SURFACE */
-
-.studio {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  background: white;
-  box-shadow: 0 4px 18px #17263308;
-}
-
-.studio-heading {
-  min-height: 51px;
-  padding: 11px 17px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  border-bottom: 1px solid var(--line);
-}
-
-.studio-heading strong {
-  font-size: 13px;
-}
-
-.studio-heading small {
-  display: block;
-  margin-top: 4px;
-  font-size: 11px;
-  color: var(--muted);
-}
-
-.studio-controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  padding: 9px 13px;
-  background: #fff;
-  border-bottom: 1px solid var(--line);
-  position: relative;
-  z-index: 10;
-}
-
-.control {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 35px;
-  padding: 7px 11px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  color: #51616c;
-  font-size: 12px;
-  font-weight: 750;
-}
-
-.control:hover {
-  background: #f6f8f8;
-}
-
-.control.active {
-  background: var(--red-light);
-  border-color: #f4d3d8;
-  color: #a72439;
-}
-
-.control.spotlight-active {
-  background: #e5f3f2;
-  border-color: #c7e9e6;
-  color: #007f82;
-}
-
-.control-divider {
-  height: 24px;
-  width: 1px;
-  margin: 0 4px;
-  background: var(--line);
-}
-
-.swatches {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.swatch {
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: 2px solid white;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px #d0d7dc;
-}
-
-.swatch.active {
-  box-shadow: 0 0 0 2px var(--ink);
-}
-
-.slider-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  font-size: 11px;
-  white-space: nowrap;
-}
-
-.slider-group input {
-  width: 76px;
-  accent-color: var(--red);
-}
-
-#spotlightSettings {
-  display: none;
-}
-
-#spotlightSettings.visible {
-  display: flex;
-}
-
-.tool-spacer {
-  flex: 1;
-}
-
-/* CANVAS */
-
-.board {
-  position: relative;
-  flex: 1;
-  min-height: 190px;
-  background: white;
-  overflow: hidden;
-}
-
-.board.grid {
-  background-image:
-    linear-gradient(#dce5e755 1px, transparent 1px),
-    linear-gradient(90deg, #dce5e755 1px, transparent 1px);
-  background-size: 25px 25px;
-}
-
-#drawingCanvas {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: block;
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-}
-
-#itemsLayer {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-}
-
-#spotlightLayer {
-  display: none;
-  position: absolute;
-  inset: 0;
-  z-index: 50;
-  pointer-events: none;
-}
-
-#spotlightLayer.visible {
-  display: block;
-}
-
-/* FLOATING TEACHING OBJECTS */
-
-.teaching-item {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  width: 310px;
-  height: 210px;
-  min-width: 195px;
-  min-height: 135px;
-  resize: both;
-  overflow: hidden;
-  border: 1px solid #dde3e6;
-  border-radius: 12px;
-  background: white;
-  box-shadow: 0 8px 25px #1726331a;
-  pointer-events: auto;
-}
-
-.teaching-item.selected {
-  border-color: #e7a4af;
-  box-shadow:
-    0 0 0 2px #f9dfe3,
-    0 10px 28px #1726331c;
-}
-
-.item-header {
-  min-height: 42px;
-  flex-shrink: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 9px;
-  padding: 9px 12px;
-  background: #fbfcfc;
-  border-bottom: 1px solid var(--line);
-  cursor: grab;
-  user-select: none;
-  touch-action: none;
-}
-
-.item-header:active {
-  cursor: grabbing;
-}
-
-.item-title {
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.item-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.item-icon-btn {
-  display: grid;
-  place-items: center;
-  width: 25px;
-  height: 25px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: #8b959d;
-  font-size: 17px;
-}
-
-.item-icon-btn:hover {
-  background: #f3f4f5;
-  color: var(--red);
-}
-
-.item-content {
-  flex: 1;
-  min-height: 0;
-  padding: 13px;
-  overflow: auto;
-}
-
-.item-content textarea {
-  width: 100%;
-  height: 100%;
-  min-height: 65px;
-  resize: none;
-  border: 0;
-  background: transparent;
-  outline: none;
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.6;
-}
-
-/* STICKY NOTES */
-
-.teaching-item.note {
-  background: #fff8e5;
-  border-color: #eddfb8;
-}
-
-.note .item-header {
-  background: #fff4d7;
-  border-bottom-color: #f0e3c5;
-}
-
-.note .item-content textarea {
-  font-size: 14px;
-}
-
-/* TEXT BOX */
-
-.teaching-item.text {
-  box-shadow: 0 5px 17px #17263310;
-}
-
-.text .item-content textarea {
-  font-size: 18px;
-  font-weight: 500;
-}
-
-/* TIMER */
-
-.teaching-item.timer {
-  width: 330px;
-  height: 370px;
-  min-height: 290px;
-}
-
-.timer .item-content {
-  padding: 15px;
-  text-align: center;
-}
-
-.timer-tabs {
-  display: flex;
-  justify-content: center;
-  gap: 5px;
-  padding: 4px;
-  margin: 0 auto 15px;
-  border-radius: 9px;
-  background: #f3f5f5;
-  width: max-content;
-}
-
-.timer-tab {
-  padding: 8px 12px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: #687781;
-  font-size: 11px;
-  font-weight: 800;
-}
-
-.timer-tab.active {
-  background: white;
-  color: var(--red);
-  box-shadow: 0 1px 5px #17263312;
-}
-
-.timer-display {
-  font-size: clamp(35px, 4vw, 49px);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -2px;
-  margin: 7px 0 15px;
-  color: var(--ink);
-}
-
-.timer-progress {
-  width: 90%;
-  height: 5px;
-  margin: 0 auto 18px;
-  border-radius: 99px;
-  background: #ecf0f1;
-  overflow: hidden;
-}
-
-.timer-progress-fill {
-  width: 0;
-  height: 100%;
-  background: var(--red);
-  transition: width .2s;
-}
-
-.timer-actions,
-.timer-presets,
-.timer-custom {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 10px;
-}
-
-.timer-presets button {
-  padding: 7px 10px;
-  background: #fff;
-  border: 1px solid #e0e5e8;
-  border-radius: 7px;
-  font-size: 11px;
-  font-weight: 750;
-}
-
-.timer-presets button:hover {
-  border-color: var(--red);
-}
-
-.timer-custom label {
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.timer-custom input {
-  width: 58px;
-  padding: 7px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  text-align: center;
-}
-
-/* FEEDBACK & MODALS */
-
-.toast {
-  position: fixed;
-  bottom: 19px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 120;
-  border-radius: 9px;
-  padding: 12px 17px;
-  background: var(--ink);
-  color: white;
-  font-size: 12px;
-  box-shadow: 0 8px 25px #0002;
-}
-
-.modal {
-  position: fixed;
-  inset: 0;
-  z-index: 110;
-  display: grid;
-  place-items: center;
-  padding: 18px;
-  background: #0c1c2b99;
-}
-
-.dialog {
-  width: min(100%, 430px);
-  background: white;
-  border-radius: 15px;
-  padding: 25px;
-  box-shadow: 0 20px 70px #0003;
-}
-
-.dialog h2 {
-  font-size: 21px;
-  letter-spacing: -.4px;
-  margin: 0 0 11px;
-}
-
-.dialog p {
-  font-size: 13px;
-  line-height: 1.65;
-  color: var(--muted);
-}
-
-.dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 9px;
-  margin-top: 22px;
-}
-
-.saving-points {
-  padding-left: 20px;
-  color: #596770;
-  font-size: 12px;
-  line-height: 1.85;
-}
-
-/* PRESENTATION MODE */
-
-body.presenting .site-header,
-body.presenting .sidebar,
-body.presenting .workspace-header,
-body.presenting .studio-heading {
-  display: none;
-}
-
-body.presenting .app {
-  display: block;
-  height: 100dvh;
-}
-
-body.presenting .main {
-  padding: 0;
-  height: 100dvh;
-}
-
-body.presenting .studio {
-  height: 100%;
-  border: none;
-  border-radius: 0;
-}
-
-body.presenting .studio-controls {
-  padding-right: 160px;
-}
-
-#exitPresent {
-  position: fixed;
-  z-index: 75;
-  top: 10px;
-  right: 12px;
-}
-
-/* RESPONSIVE */
-
-.mobile-menu {
-  display: none;
-}
-
-@media (max-width: 900px) {
-  .app {
-    grid-template-columns: 200px minmax(0, 1fr);
-  }
-
-  .sidebar {
-    padding: 18px 10px;
-  }
-
-  .studio-controls {
-    gap: 3px;
-  }
-}
-
-@media (max-width: 700px) {
-  .site-header {
-    height: 56px;
-    padding: 0 14px;
-  }
-
-  .header-note {
-    display: none;
-  }
-
-  .app {
-    display: block;
-    height: calc(100dvh - 56px);
-  }
-
-  .sidebar {
-    display: none;
-  }
-
-  .app.show-sidebar .sidebar {
-    display: block;
-    position: fixed;
-    z-index: 90;
-    top: 56px;
-    bottom: 0;
-    left: 0;
-    width: min(85vw, 280px);
-    box-shadow: 8px 0 25px #0002;
-  }
-
-  .main {
-    height: 100%;
-    padding: 7px;
-    gap: 7px;
-  }
-
-  .mobile-menu {
-    display: inline-flex;
-  }
-
-  .studio-heading small {
-    display: none;
-  }
-
-  .studio-controls {
-    max-height: 105px;
-    overflow: auto;
-    padding: 6px;
-  }
-
-  .control {
-    padding: 7px;
-    font-size: 11px;
-  }
-
-  .teaching-item {
-    max-width: calc(100vw - 35px);
-  }
-
-  body.presenting .main {
-    height: 100dvh;
-  }
-
-  body.presenting .studio-controls {
-    max-height: none;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-right: 135px;
-  }
-
-  #exitPresent {
-    right: 6px;
-    font-size: 11px;
-  }
+:root{--red:#d52c43;--ink:#172633;--muted:#72808a;--line:#e4e9eb;--teal:#008e91;--bg:#f7f8f8}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px Arial,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #80c9c7;outline-offset:2px}
+[hidden]{display:none!important}
+.sitebar{height:62px;display:flex;align-items:center;gap:16px;padding:0 23px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{font-size:24px;font-weight:850;letter-spacing:-1.5px}
+.brand span{color:var(--red)}
+.brand-sep{height:25px;width:1px;background:var(--line)}
+.brand-label{font-size:12px;font-weight:750}
+.sitebar small{margin-left:auto;color:var(--muted);font-size:10px;letter-spacing:.4px}
+.app{height:calc(100dvh - 62px);min-height:430px;display:grid;grid-template-columns:239px minmax(0,1fr)}
+.sidebar{background:#fcfbfa;border-right:1px solid var(--line);padding:24px 16px;overflow:auto}
+.sidebar h2{margin:0 0 8px;font-size:22px;letter-spacing:-.5px}
+.sidebar p{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 25px}
+.side-label{font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#96a1a8;margin:22px 0 9px}
+.side-btn{width:100%;display:flex;align-items:center;gap:11px;padding:11px 10px;margin:4px 0;border:1px solid transparent;border-radius:9px;text-align:left;background:transparent;color:#425361;font-size:13px;font-weight:740}
+.side-btn:hover{background:#fff;border-color:var(--line)}
+.side-btn.active{background:#fcebed;border-color:#f3d2d8;color:#a8293e}
+.side-btn.spot-active{background:#e8f4f3;border-color:#bfe2de;color:#007b7e}
+.side-btn .glyph{width:31px;height:31px;border-radius:8px;display:grid;place-items:center;background:#f4eaec;color:var(--red);font-size:18px}
+.side-btn.spot-active .glyph{background:#d5eeeb;color:var(--teal)}
+.sidebar-note{margin-top:27px;border-top:1px solid var(--line);padding-top:16px;font-size:11px;line-height:1.65;color:#85929a}
+.main{padding:14px;min-height:0;min-width:0;display:flex;flex-direction:column;gap:11px}
+.topbar{border:1px solid var(--line);border-radius:12px;background:#fff;min-height:59px;padding:10px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topbar b{font-size:14px}
+.status{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.btn{border:1px solid #dce2e5;border-radius:8px;padding:9px 12px;background:#fff;color:var(--ink);font-size:12px;font-weight:750}
+.btn:hover{background:#f7f9f9}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.danger{color:#b92b42}
+.btn:disabled{opacity:.45;cursor:default}
+.studio{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 15px #17263308;overflow:hidden;flex:1;min-height:0;display:flex;flex-direction:column}
+.studio-heading{padding:10px 16px;min-height:51px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.studio-heading strong{font-size:13px}
+.studio-heading small{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:9px 12px;border-bottom:1px solid var(--line);position:relative;z-index:10;background:#fff}
+.tool{border:1px solid transparent;border-radius:7px;padding:8px 10px;background:transparent;color:#53616a;font-size:12px;font-weight:750}
+.tool.active{background:#fae7eb;color:#aa263c;border-color:#f0d0d6}
+.tool.spot{background:#e8f4f3;border-color:#c5e4e0;color:#007b7e}
+.sep{width:1px;height:23px;background:var(--line);margin:0 4px}
+.swatch{width:22px;height:22px;border:2px solid #fff;border-radius:50%;padding:0;box-shadow:0 0 0 1px #cbd3d8}
+.swatch.active{box-shadow:0 0 0 2px var(--ink)}
+.sliders{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.sliders input{width:85px;accent-color:var(--red)}
+.grow{flex:1}
+.board{flex:1;min-height:190px;position:relative;overflow:hidden;background:#fff}
+.board.grid{background-image:linear-gradient(#dce5e755 1px,transparent 1px),linear-gradient(90deg,#dce5e755 1px,transparent 1px);background-size:25px 25px}
+#ink{position:absolute;inset:0;width:100%;height:100%;z-index:1;touch-action:none}
+#objects{position:absolute;inset:0;z-index:2;pointer-events:none}
+#spotlight{position:absolute;inset:0;z-index:45;pointer-events:none}
+.item{position:absolute;pointer-events:auto;display:flex;flex-direction:column;width:305px;height:210px;min-width:190px;min-height:140px;resize:both;overflow:hidden;border:1px solid #dce2e6;border-radius:12px;background:white;box-shadow:0 8px 25px #17263318}
+.item.selected{outline:2px solid #efc1c9;outline-offset:1px}
+.item.note{background:#fff8e6;border-color:#efdfb8}
+.item-head{min-height:43px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 13px;background:#fbfcfc;border-bottom:1px solid var(--line);cursor:grab;user-select:none;touch-action:none}
+.note .item-head{background:#fff2d3;border-color:#f0e3bf}
+.item-head b{font-size:12px}
+.item-head .icons{display:flex;gap:3px}
+.icon-btn{width:27px;height:27px;border:0;border-radius:6px;display:grid;place-items:center;background:transparent;color:#66747e;font-size:18px;line-height:1}
+.icon-btn:hover{background:#f2f4f4;color:var(--red)}
+.item-body{padding:12px;overflow:auto;flex:1;min-height:0}
+.item-body textarea{width:100%;height:100%;min-height:68px;resize:none;border:0;outline:0;background:transparent;font-size:16px;line-height:1.55;color:var(--ink)}
+.note textarea{font-size:14px!important}
+.item.timer{width:330px;height:365px;min-height:290px}
+.timer .item-body{text-align:center;padding:14px}
+.timer-tabs{display:flex;justify-content:center;gap:4px;padding:4px;background:#f2f4f5;border-radius:9px;width:max-content;margin:0 auto 12px}
+.timer-tab{border:0;border-radius:7px;padding:8px 12px;font-size:11px;background:transparent;color:#697680;font-weight:750}
+.timer-tab.active{background:#fff;color:var(--red);box-shadow:0 1px 6px #1726330d}
+.timer-display{font-size:47px;font-weight:800;letter-spacing:-2px;font-variant-numeric:tabular-nums;margin:7px auto 13px}
+.timer-track{height:5px;background:#edf0f1;border-radius:99px;overflow:hidden;margin:0 10px 15px}
+.timer-fill{height:100%;width:0;background:var(--red);transition:width .2s linear}
+.timer-presets,.timer-actions,.timer-custom{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;margin:9px auto}
+.timer-presets button{border:1px solid #e0e4e7;background:white;border-radius:7px;font-size:11px;padding:7px 9px;font-weight:700}
+.timer-custom label{font-size:11px;color:var(--muted)}
+.timer-custom input{width:58px;padding:7px;border:1px solid var(--line);border-radius:7px;text-align:center}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:11px 15px;border-radius:9px;background:var(--ink);color:white;z-index:120;font-size:12px;box-shadow:0 8px 22px #0002}
+.modal{position:fixed;inset:0;padding:18px;display:grid;place-items:center;background:#0c1c2b99;z-index:110}
+.dialog{width:min(100%,440px);padding:25px;background:white;border-radius:15px;box-shadow:0 20px 70px #0003}
+.dialog h2{margin:0 0 11px;font-size:20px}
+.dialog p,.dialog li{font-size:13px;line-height:1.65;color:var(--muted)}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.presenting .sitebar,.presenting .sidebar,.presenting .topbar,.presenting .studio-heading{display:none}
+.presenting .app{display:block;height:100dvh}
+.presenting .main{height:100dvh;padding:0}
+.presenting .studio{height:100%;border:0;border-radius:0}
+.presenting .toolbar{padding-right:165px}
+#exitPresent{position:fixed;z-index:80;right:12px;top:9px}
+.mobile-tools{display:none}
+@media(max-width:760px){
+.sitebar{height:55px;padding:0 12px}
+.sitebar small{display:none}
+.app{display:block;height:calc(100dvh - 55px)}
+.sidebar{display:none}
+.app.show-sidebar .sidebar{display:block;position:fixed;top:55px;bottom:0;left:0;z-index:70;width:min(85vw,290px);box-shadow:10px 0 30px #0002}
+.main{height:100%;padding:7px;gap:7px}
+.mobile-tools{display:inline-block}
+.studio-heading small{display:none}
+.toolbar{gap:3px;padding:6px;max-height:130px;overflow:auto}
+.tool{padding:7px}
+.item{max-width:calc(100vw - 25px)}
+.presenting .main{height:100dvh}
+.presenting .toolbar{max-height:none;flex-wrap:nowrap;overflow-x:auto;padding-right:140px}
 }
 </style>
 </head>
-
 <body>
-
-<header class="site-header">
-  <div class="brand">
-    <div class="brand-name">
-      <span>T</span>ME
-    </div>
-    <div class="brand-divider"></div>
-    <div class="brand-section">Teaching Studio</div>
-  </div>
-  <div class="header-note">
-    A CREATIVE WORKSPACE FOR EDUCATORS
-  </div>
+<header class="sitebar">
+  <div class="brand"><span>T</span>ME</div>
+  <div class="brand-sep"></div>
+  <div class="brand-label">Teaching Studio</div>
+  <small>CREATIVE WORKSPACE FOR EDUCATORS</small>
 </header>
-
 <div class="app" id="app">
-
   <aside class="sidebar">
+    <h2>Your tools</h2>
+    <p>Five flexible essentials. Click a tool again to hide it; use the duplicate icon inside a panel to make another.</p>
 
-    <div class="sidebar-title">Your tools</div>
+    <div class="side-label">Create</div>
 
-    <p class="sidebar-description">
-      Everything you need to explain, demonstrate,
-      and create your own examples.
-    </p>
-
-    <div class="sidebar-label">Create</div>
-
-    <button class="add-tool" id="addNote">
-      <span class="add-icon">▤</span>
-      Sticky Note
+    <button class="side-btn" id="noteToggle" aria-pressed="false">
+      <span class="glyph">▤</span>Sticky Notes
     </button>
 
-    <button class="add-tool" id="addText">
-      <span class="add-icon">T</span>
-      Text Box
+    <button class="side-btn" id="textToggle" aria-pressed="false">
+      <span class="glyph">T</span>Text Boxes
     </button>
 
-    <button class="add-tool" id="addTimer">
-      <span class="add-icon">◷</span>
-      Timer / Stopwatch
+    <button class="side-btn" id="timerToggle" aria-pressed="false">
+      <span class="glyph">◷</span>Timer / Stopwatch
     </button>
 
-    <div class="sidebar-label" style="margin-top:25px">
-      Present & Explain
+    <div class="side-label">Present &amp; Explain</div>
+
+    <button class="side-btn active" id="whiteboardToggle" aria-pressed="true">
+      <span class="glyph">✎</span>Whiteboard
+    </button>
+
+    <button class="side-btn" id="spotlightToggle" aria-pressed="false">
+      <span class="glyph">◉</span>Spotlight
+    </button>
+
+    <div class="sidebar-note">
+      Hidden panels are not deleted. Their content returns when you click
+      the corresponding tool again. Duplicate ⧉ creates a separate copy.
     </div>
-
-    <button class="add-tool" id="activateWhiteboard">
-      <span class="add-icon">✎</span>
-      Whiteboard
-    </button>
-
-    <button class="add-tool spotlight-button" id="activateSpotlight">
-      <span class="add-icon">◉</span>
-      Spotlight
-    </button>
-
-    <div class="sidebar-hint">
-      All five tools work in the same workspace.
-      Move and resize notes, add examples, and keep
-      using your tools while presenting.
-    </div>
-
   </aside>
 
   <main class="main">
-
-    <div class="workspace-header">
-
+    <div class="topbar">
       <div>
-        <span class="workspace-name">Untitled Workspace</span>
-        <span class="save-status" id="saveStatus">
-          Ready to create
-        </span>
+        <b>Untitled Workspace</b>
+        <span class="status" id="saveStatus">Ready to create</span>
       </div>
-
-      <div class="header-actions">
-        <button class="btn mobile-menu" id="mobileTools">
-          Tools
-        </button>
-
-        <button class="btn" id="openWorkspace">
-          Open
-        </button>
-
-        <button class="btn" id="saveWorkspace">
-          Save
-        </button>
-
-        <button class="btn" id="downloadWorkspace">
-          Download
-        </button>
-
-        <button class="btn btn-primary" id="present">
-          Present
-        </button>
-
-        <input
-          type="file"
-          id="importFile"
-          accept=".json"
-          hidden
-        >
+      <div class="actions">
+        <button class="btn mobile-tools" id="mobileTools">Tools</button>
+        <button class="btn" id="import">Open</button>
+        <button class="btn" id="save">Save</button>
+        <button class="btn" id="download">Download</button>
+        <button class="btn red" id="present">Present</button>
+        <input type="file" id="importFile" accept=".json" hidden>
       </div>
-
     </div>
 
     <section class="studio">
-
       <div class="studio-heading">
         <div>
           <strong>Teaching Canvas</strong>
-          <small>
-            Your workspace is ready.
-          </small>
+          <small>Your work remains on the same canvas as you switch tools.</small>
         </div>
-
-        <div class="header-actions">
-          <button class="btn" id="toggleGrid">
-            Show Grid
-          </button>
-
-          <button class="btn btn-danger" id="clearWorkspace">
-            Clear Workspace
-          </button>
+        <div class="actions">
+          <button class="btn" id="grid">Show Grid</button>
+          <button class="btn danger" id="clearWorkspace">Clear Workspace</button>
         </div>
       </div>
 
-      <div class="studio-controls">
+      <div class="toolbar" role="toolbar" aria-label="Whiteboard and spotlight controls">
+        <button class="tool active" data-tool="select">↖ Select</button>
+        <button class="tool" data-tool="pen">✎ Pen</button>
+        <button class="tool" data-tool="highlighter">▰ Highlight</button>
+        <button class="tool" data-tool="eraser">⌫ Eraser</button>
+        <button class="tool" data-tool="spotlight">◉ Spotlight</button>
+        <span class="sep"></span>
 
-        <button class="control active" data-tool="select">
-          ↖ Select
-        </button>
+        <button class="swatch active" data-color="#d52c43" style="background:#d52c43" aria-label="Red"></button>
+        <button class="swatch" data-color="#172633" style="background:#172633" aria-label="Navy"></button>
+        <button class="swatch" data-color="#008e91" style="background:#008e91" aria-label="Teal"></button>
+        <button class="swatch" data-color="#f3b733" style="background:#f3b733" aria-label="Yellow"></button>
 
-        <button class="control" data-tool="pen">
-          ✎ Pen
-        </button>
-
-        <button class="control" data-tool="highlighter">
-          ▰ Highlight
-        </button>
-
-        <button class="control" data-tool="eraser">
-          ⌫ Eraser
-        </button>
-
-        <button class="control" data-tool="spotlight">
-          ◉ Spotlight
-        </button>
-
-        <span class="control-divider"></span>
-
-        <div class="swatches">
-
-          <button
-            class="swatch active"
-            data-color="#d52c43"
-            style="background:#d52c43"
-            aria-label="Red"
-            title="Red"
-          ></button>
-
-          <button
-            class="swatch"
-            data-color="#172633"
-            style="background:#172633"
-            aria-label="Navy"
-            title="Navy"
-          ></button>
-
-          <button
-            class="swatch"
-            data-color="#008e91"
-            style="background:#008e91"
-            aria-label="Turquoise"
-            title="Turquoise"
-          ></button>
-
-          <button
-            class="swatch"
-            data-color="#f3b733"
-            style="background:#f3b733"
-            aria-label="Yellow"
-            title="Yellow"
-          ></button>
-
-        </div>
-
-        <span class="control-divider"></span>
-
-        <label class="slider-group" id="brushSettings">
-          Size
-          <input type="range" id="brushSize"
-                 min="2" max="24" value="5">
+        <span class="sep"></span>
+        <label class="sliders" id="brushLabel">
+          Size <input id="brush" type="range" min="2" max="24" value="5">
+        </label>
+        <label class="sliders" id="spotLabel" hidden>
+          Spotlight <input id="spotSize" type="range" min="70" max="320" value="165">
         </label>
 
-        <label class="slider-group" id="spotlightSettings">
-          Spotlight size
-          <input type="range" id="spotlightSize"
-                 min="75" max="310" value="160">
-        </label>
-
-        <span class="tool-spacer"></span>
-
-        <button class="control" id="undo">
-          ↶ Undo
-        </button>
-
-        <button class="control" id="redo">
-          ↷ Redo
-        </button>
-
-        <button class="control" id="eraseAll">
-          Erase All
-        </button>
-
+        <span class="grow"></span>
+        <button class="tool" id="undo">↶ Undo</button>
+        <button class="tool" id="redo">↷ Redo</button>
+        <button class="tool" id="eraseAll">Erase All</button>
       </div>
 
       <div class="board" id="board">
-
-        <canvas
-          id="drawingCanvas"
-          aria-label="Whiteboard drawing canvas"
-        ></canvas>
-
-        <div id="itemsLayer"></div>
-
-        <div id="spotlightLayer"></div>
-
+        <canvas id="ink" aria-label="Whiteboard"></canvas>
+        <div id="objects"></div>
+        <div id="spotlight" hidden></div>
       </div>
-
     </section>
-
   </main>
-
 </div>
 
 <div class="toast" id="toast" hidden role="status"></div>
 
-<div class="modal" id="confirmModal" hidden>
-  <div class="dialog">
+<div class="modal" id="confirm" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <h2 id="confirmTitle">Are you sure?</h2>
     <p id="confirmMessage"></p>
-
     <div class="dialog-actions">
       <button class="btn" id="cancelConfirm">Cancel</button>
-      <button class="btn btn-primary" id="acceptConfirm">
-        Confirm
-      </button>
+      <button class="btn red" id="acceptConfirm">Confirm</button>
     </div>
   </div>
 </div>
 
-<div class="modal" id="savingNotice" hidden>
-  <div class="dialog">
-
+<div class="modal" id="notice" hidden>
+  <div class="dialog" role="dialog" aria-modal="true">
     <h2>A quick note about saving</h2>
-
-    <p>
-      Your Teaching Studio work is saved in this
-      browser on this device.
-    </p>
-
-    <ul class="saving-points">
-      <li>
-        Your work will not automatically appear on
-        another device.
-      </li>
-      <li>
-        Clearing browser data may delete saved work.
-      </li>
-      <li>
-        Download your workspace to keep an editable backup.
-      </li>
+    <p>Work is saved in this browser on this device, not in an online account.</p>
+    <ul>
+      <li>It won't automatically appear on another device.</li>
+      <li>Clearing browser data can remove saved work.</li>
+      <li>Download a workspace for an editable backup.</li>
     </ul>
-
     <div class="dialog-actions">
-      <button class="btn btn-primary" id="acknowledgeSaving">
-        I understand
-      </button>
+      <button class="btn red" id="ack">I understand</button>
     </div>
-
   </div>
 </div>
 
 <script>
 (() => {
+  'use strict';
 
   const $ = id => document.getElementById(id);
-
   const board = $('board');
-  const canvas = $('drawingCanvas');
-  const context = canvas.getContext('2d');
-  const layer = $('itemsLayer');
-  const spotlight = $('spotlightLayer');
+  const canvas = $('ink');
+  const ctx = canvas.getContext('2d');
+  const objectLayer = $('objects');
 
-  const STORAGE_KEY = 'tme-studio-five-tools-v1';
-  const NOTICE_KEY = 'tme-studio-five-tools-notice-v1';
+  const STORE = 'tme-studio-five-tools-v2';
+  const ACK = 'tme-studio-saving-notice-v1';
 
-  let currentTool = 'select';
-  let currentColor = '#d52c43';
-  let brushSize = 5;
-  let spotlightRadius = 160;
+  let tool = 'select';
+  let color = '#d52c43';
+  let brush = 5;
+  let spotRadius = 165;
+  let spotX = 0;
+  let spotY = 0;
 
   let strokes = [];
-  let undoStack = [];
-  let redoStack = [];
-  let currentStroke = null;
-
+  let undo = [];
+  let redo = [];
+  let drawing = null;
   let objects = [];
   let nextId = 1;
   let nextZ = 10;
-
   let grid = false;
   let presenting = false;
-  let spotlightVisible = false;
 
   let saveTimer;
   let toastTimer;
-  let confirmationAction = null;
+  let confirmCallback = null;
 
-  const timerViews = new Map();
+  const timerRenderers = new Map();
 
-  /* FEEDBACK */
+  const copy = value => JSON.parse(JSON.stringify(value));
 
-  function notify(message) {
-    const el = $('toast');
-    el.textContent = message;
-    el.hidden = false;
-
+  function toast(message) {
+    $('toast').textContent = message;
+    $('toast').hidden = false;
     clearTimeout(toastTimer);
-
-    toastTimer = setTimeout(() => {
-      el.hidden = true;
-    }, 2500);
+    toastTimer = setTimeout(() => $('toast').hidden = true, 2300);
   }
 
-  /* SAVE SYSTEM */
-
-  function workspaceData() {
+  function snapshot() {
     return {
-      version: 1,
-      objects: JSON.parse(JSON.stringify(objects)),
-      strokes: JSON.parse(JSON.stringify(strokes)),
+      version: 2,
+      objects: copy(objects),
+      strokes: copy(strokes),
       grid
     };
   }
 
   function saveNow() {
     clearTimeout(saveTimer);
-
     try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(workspaceData())
-      );
-
+      localStorage.setItem(STORE, JSON.stringify(snapshot()));
       $('saveStatus').textContent = 'Saved on this device';
-
     } catch (error) {
-      $('saveStatus').textContent = 'Could not save';
-      notify('Download a backup to keep your work.');
+      $('saveStatus').textContent = 'Save unavailable — download a backup';
+      toast('Browser saving unavailable. Download your workspace.');
     }
   }
 
@@ -1230,385 +320,288 @@ body.presenting .studio-controls {
     saveTimer = setTimeout(saveNow, 650);
   }
 
-  function downloadWorkspace() {
-    const blob = new Blob(
-      [JSON.stringify(workspaceData(), null, 2)],
-      {type: 'application/json'}
+  function download() {
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(snapshot(), null, 2)], {
+        type: 'application/json'
+      })
     );
 
-    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-
     link.href = url;
     link.download = 'tme-teaching-workspace.json';
     link.click();
 
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-
-    notify('Editable workspace downloaded.');
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    toast('Workspace downloaded');
   }
-
-  /* CONFIRMATION */
 
   function ask(title, message, callback) {
     $('confirmTitle').textContent = title;
     $('confirmMessage').textContent = message;
-    confirmationAction = callback;
-
-    $('confirmModal').hidden = false;
+    confirmCallback = callback;
+    $('confirm').hidden = false;
     $('cancelConfirm').focus();
   }
 
   $('cancelConfirm').onclick = () => {
-    $('confirmModal').hidden = true;
-    confirmationAction = null;
+    $('confirm').hidden = true;
+    confirmCallback = null;
   };
 
   $('acceptConfirm').onclick = () => {
-    $('confirmModal').hidden = true;
-
-    const action = confirmationAction;
-    confirmationAction = null;
-
-    if (action) action();
+    $('confirm').hidden = true;
+    const callback = confirmCallback;
+    confirmCallback = null;
+    if (callback) callback();
   };
 
   /* WHITEBOARD */
 
   function resizeCanvas() {
-    const rect = board.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
+    const r = board.getBoundingClientRect();
+    const d = window.devicePixelRatio || 1;
 
-    canvas.width = Math.max(
-      1, Math.round(rect.width * dpr)
-    );
-
-    canvas.height = Math.max(
-      1, Math.round(rect.height * dpr)
-    );
-
-    context.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    redraw();
+    canvas.width = Math.max(1, Math.round(r.width * d));
+    canvas.height = Math.max(1, Math.round(r.height * d));
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    paint();
   }
 
-  function drawStroke(stroke) {
-    if (!stroke.points || !stroke.points.length) return;
+  function paintStroke(s) {
+    if (!s.points || !s.points.length) return;
 
-    const rect = board.getBoundingClientRect();
+    const r = board.getBoundingClientRect();
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = s.color;
+    ctx.lineWidth = s.width;
+    ctx.globalAlpha = s.tool === 'highlighter' ? .34 : 1;
+    ctx.globalCompositeOperation =
+      s.tool === 'eraser' ? 'destination-out' : 'source-over';
 
-    context.save();
-    context.lineCap = 'round';
-    context.lineJoin = 'round';
+    ctx.beginPath();
 
-    context.strokeStyle = stroke.color;
-    context.lineWidth = stroke.width;
-
-    context.globalAlpha =
-      stroke.tool === 'highlighter' ? .34 : 1;
-
-    context.globalCompositeOperation =
-      stroke.tool === 'eraser'
-        ? 'destination-out'
-        : 'source-over';
-
-    context.beginPath();
-
-    stroke.points.forEach((point, index) => {
-      const x = point[0] * rect.width;
-      const y = point[1] * rect.height;
-
-      if (index === 0) {
-        context.moveTo(x, y);
-      } else {
-        context.lineTo(x, y);
-      }
+    s.points.forEach((p, i) => {
+      const x = p[0] * r.width;
+      const y = p[1] * r.height;
+      if (i) ctx.lineTo(x, y);
+      else ctx.moveTo(x, y);
     });
 
-    if (stroke.points.length === 1) {
-      const p = stroke.points[0];
-
-      context.lineTo(
-        p[0] * rect.width + .15,
-        p[1] * rect.height + .15
-      );
+    if (s.points.length === 1) {
+      const p = s.points[0];
+      ctx.lineTo(p[0] * r.width + .2, p[1] * r.height + .2);
     }
 
-    context.stroke();
-    context.restore();
+    ctx.stroke();
+    ctx.restore();
   }
 
-  function redraw() {
-    const rect = board.getBoundingClientRect();
-
-    context.clearRect(
-      0, 0, rect.width, rect.height
-    );
-
-    strokes.forEach(drawStroke);
-
-    if (currentStroke) drawStroke(currentStroke);
+  function paint() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    strokes.forEach(paintStroke);
+    if (drawing) paintStroke(drawing);
   }
 
-  function pointFromEvent(event) {
-    const rect = canvas.getBoundingClientRect();
-
+  function point(e) {
+    const r = canvas.getBoundingClientRect();
     return [
-      (event.clientX - rect.left) /
-        Math.max(1, rect.width),
-      (event.clientY - rect.top) /
-        Math.max(1, rect.height)
+      (e.clientX - r.left) / Math.max(1, r.width),
+      (e.clientY - r.top) / Math.max(1, r.height)
     ];
   }
 
-  function rememberDrawings() {
-    undoStack.push(
-      JSON.parse(JSON.stringify(strokes))
-    );
-
-    if (undoStack.length > 40) {
-      undoStack.shift();
-    }
-
-    redoStack = [];
+  function remember() {
+    undo.push(copy(strokes));
+    if (undo.length > 50) undo.shift();
+    redo = [];
   }
 
-  canvas.addEventListener('pointerdown', event => {
-    if (!['pen', 'highlighter', 'eraser']
-      .includes(currentTool)) return;
+  canvas.onpointerdown = e => {
+    if (!['pen', 'highlighter', 'eraser'].includes(tool)) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
 
-    if (event.pointerType === 'mouse' &&
-        event.button !== 0) return;
+    remember();
 
-    rememberDrawings();
-
-    currentStroke = {
-      tool: currentTool,
-      color: currentColor,
-      width:
-        currentTool === 'eraser'
-          ? brushSize * 4
-          : currentTool === 'highlighter'
-            ? brushSize * 3
-            : brushSize,
-      points: [pointFromEvent(event)]
+    drawing = {
+      tool,
+      color,
+      width: tool === 'eraser' ? brush * 4 :
+        tool === 'highlighter' ? brush * 3 : brush,
+      points: [point(e)]
     };
 
-    canvas.setPointerCapture(event.pointerId);
-    redraw();
-  });
+    canvas.setPointerCapture(e.pointerId);
+    paint();
+  };
 
-  canvas.addEventListener('pointermove', event => {
-    if (!currentStroke) return;
+  canvas.onpointermove = e => {
+    if (!drawing) return;
+    drawing.points.push(point(e));
+    paint();
+  };
 
-    currentStroke.points.push(
-      pointFromEvent(event)
-    );
-
-    redraw();
-  });
-
-  function finishStroke() {
-    if (!currentStroke) return;
-
-    strokes.push(currentStroke);
-    currentStroke = null;
-
-    redraw();
+  function endStroke() {
+    if (!drawing) return;
+    strokes.push(drawing);
+    drawing = null;
+    paint();
     changed();
   }
 
-  canvas.addEventListener('pointerup', finishStroke);
-  canvas.addEventListener('pointercancel', finishStroke);
+  canvas.onpointerup = endStroke;
+  canvas.onpointercancel = endStroke;
 
   $('undo').onclick = () => {
-    if (!undoStack.length) return;
-
-    redoStack.push(
-      JSON.parse(JSON.stringify(strokes))
-    );
-
-    strokes = undoStack.pop();
-
-    redraw();
+    if (!undo.length) return;
+    redo.push(copy(strokes));
+    strokes = undo.pop();
+    paint();
     changed();
   };
 
   $('redo').onclick = () => {
-    if (!redoStack.length) return;
-
-    undoStack.push(
-      JSON.parse(JSON.stringify(strokes))
-    );
-
-    strokes = redoStack.pop();
-
-    redraw();
+    if (!redo.length) return;
+    undo.push(copy(strokes));
+    strokes = redo.pop();
+    paint();
     changed();
   };
 
   $('eraseAll').onclick = () => {
-    if (!strokes.length) {
-      notify('The whiteboard is already empty.');
-      return;
-    }
+    if (!strokes.length) return toast('Whiteboard is already empty');
 
     ask(
       'Erase all drawings?',
-      'This removes the drawings but keeps your notes, text boxes, and timers. You can use Undo afterward.',
+      'Notes, text boxes, and timers will remain. Undo can restore your drawings.',
       () => {
-        rememberDrawings();
+        remember();
         strokes = [];
-
-        redraw();
+        paint();
         changed();
-
-        notify('Whiteboard erased. Undo is available.');
       }
     );
   };
 
-  /* TOOL SELECTION */
+  /* SPOTLIGHT AND TOOL SELECTION */
 
-  function selectTool(tool) {
-    currentTool = tool;
+  function spotlightAt(x, y) {
+    spotX = x;
+    spotY = y;
+    const r = spotRadius;
 
-    document.querySelectorAll('[data-tool]')
-      .forEach(button => {
-        const selected = button.dataset.tool === tool;
+    $('spotlight').style.background =
+      `radial-gradient(
+        circle ${r}px at ${x}px ${y}px,
+        transparent 0px,
+        transparent ${Math.max(0, r - 7)}px,
+        rgba(17,28,39,.78) ${r}px
+      )`;
+  }
 
-        button.classList.toggle('active', selected);
+  board.onpointermove = e => {
+    if (tool !== 'spotlight') return;
+    const r = board.getBoundingClientRect();
+    spotlightAt(e.clientX - r.left, e.clientY - r.top);
+  };
 
-        button.classList.toggle(
-          'spotlight-active',
-          selected && tool === 'spotlight'
-        );
-      });
+  $('spotSize').oninput = e => {
+    spotRadius = +e.target.value;
+    spotlightAt(
+      spotX || board.clientWidth / 2,
+      spotY || board.clientHeight / 2
+    );
+  };
 
-    const isDrawing =
-      ['pen', 'highlighter', 'eraser'].includes(tool);
+  function selectTool(name) {
+    tool = name;
 
-    canvas.style.pointerEvents =
-      isDrawing ? 'auto' : 'none';
+    document.querySelectorAll('[data-tool]').forEach(button => {
+      const selected = button.dataset.tool === tool;
+      button.classList.toggle('active', selected);
+      button.classList.toggle('spot',
+        selected && name === 'spotlight');
+    });
 
-    canvas.style.cursor =
-      tool === 'eraser' ? 'cell' : 'crosshair';
+    const draw = ['pen', 'highlighter', 'eraser'].includes(tool);
+    canvas.style.pointerEvents = draw ? 'auto' : 'none';
 
-    $('spotlightSettings').classList.toggle(
-      'visible',
-      tool === 'spotlight'
+    $('spotlight').hidden = tool !== 'spotlight';
+    $('brushLabel').hidden = !draw;
+    $('spotLabel').hidden = tool !== 'spotlight';
+
+    $('whiteboardToggle').classList.toggle('active', tool !== 'spotlight');
+    $('whiteboardToggle').setAttribute(
+      'aria-pressed', String(tool !== 'spotlight')
     );
 
-    $('brushSettings').style.display =
-      isDrawing ? 'flex' : 'none';
-
-    spotlightVisible = tool === 'spotlight';
-
-    spotlight.classList.toggle(
-      'visible',
-      spotlightVisible
+    $('spotlightToggle').classList.toggle(
+      'spot-active', tool === 'spotlight'
+    );
+    $('spotlightToggle').setAttribute(
+      'aria-pressed', String(tool === 'spotlight')
     );
 
-    if (spotlightVisible) {
-      updateSpotlight(
-        board.clientWidth / 2,
-        board.clientHeight / 2
-      );
+    if (tool === 'spotlight') {
+      spotlightAt(board.clientWidth / 2, board.clientHeight / 2);
     }
   }
 
-  document.querySelectorAll('[data-tool]')
-    .forEach(button => {
-      button.onclick = () => {
-        selectTool(button.dataset.tool);
-      };
-    });
-
-  document.querySelectorAll('[data-color]')
-    .forEach(button => {
-      button.onclick = () => {
-        currentColor = button.dataset.color;
-
-        document.querySelectorAll('[data-color]')
-          .forEach(other => {
-            other.classList.toggle(
-              'active',
-              other === button
-            );
-          });
-      };
-    });
-
-  $('brushSize').oninput = event => {
-    brushSize = Number(event.target.value);
-  };
-
-  /* SPOTLIGHT */
-
-  let spotlightX = 0;
-  let spotlightY = 0;
-
-  function updateSpotlight(x, y) {
-    spotlightX = x;
-    spotlightY = y;
-
-    const r = spotlightRadius;
-
-    spotlight.style.background = `
-      radial-gradient(
-        circle ${r}px at ${x}px ${y}px,
-        transparent 0px,
-        transparent ${Math.max(0, r - 8)}px,
-        rgba(16, 26, 35, .76) ${r}px
-      )
-    `;
+  function toggleSpotlight() {
+    selectTool(tool === 'spotlight' ? 'select' : 'spotlight');
   }
 
-  board.addEventListener('pointermove', event => {
-    if (!spotlightVisible) return;
-
-    const rect = board.getBoundingClientRect();
-
-    updateSpotlight(
-      event.clientX - rect.left,
-      event.clientY - rect.top
-    );
+  document.querySelectorAll('[data-tool]').forEach(button => {
+    button.onclick = () => {
+      const next = button.dataset.tool;
+      if (next === 'spotlight') toggleSpotlight();
+      else selectTool(next);
+    };
   });
 
-  $('spotlightSize').oninput = event => {
-    spotlightRadius = Number(event.target.value);
-
-    updateSpotlight(
-      spotlightX || board.clientWidth / 2,
-      spotlightY || board.clientHeight / 2
-    );
+  $('spotlightToggle').onclick = () => {
+    toggleSpotlight();
+    $('app').classList.remove('show-sidebar');
   };
 
-  /* GRID */
+  $('whiteboardToggle').onclick = () => {
+    selectTool('pen');
+    $('app').classList.remove('show-sidebar');
+  };
 
-  $('toggleGrid').onclick = () => {
+  document.querySelectorAll('[data-color]').forEach(button => {
+    button.onclick = () => {
+      color = button.dataset.color;
+      document.querySelectorAll('[data-color]').forEach(other =>
+        other.classList.toggle('active', other === button)
+      );
+    };
+  });
+
+  $('brush').oninput = e => brush = +e.target.value;
+
+  $('grid').onclick = () => {
     grid = !grid;
-
     board.classList.toggle('grid', grid);
-
-    $('toggleGrid').textContent =
-      grid ? 'Hide Grid' : 'Show Grid';
-
+    $('grid').textContent = grid ? 'Hide Grid' : 'Show Grid';
     changed();
   };
 
-  /* OBJECT CREATION */
+  /* TOOL PANELS AND TOGGLE BEHAVIOR */
 
-  function createObject(type) {
+  function newObj(type, source = null) {
     const count = objects.length;
 
-    return {
-      id: 'tool-' + nextId++,
+    const base = {
+      id: 'item-' + nextId++,
       type,
-      x: 38 + (count % 5) * 33,
-      y: 36 + (count % 4) * 35,
-      width: type === 'timer' ? 330 : 310,
-      height: type === 'timer' ? 370 : 210,
+      x: 40 + (count % 5) * 27,
+      y: 38 + (count % 4) * 31,
+      width: type === 'timer' ? 330 : 305,
+      height: type === 'timer' ? 365 : 210,
+      visible: true,
       value: '',
       timer: {
         mode: 'countdown',
@@ -1620,101 +613,143 @@ body.presenting .studio-controls {
         startedAt: null
       }
     };
-  }
 
-  function addObject(type) {
-    const object = createObject(type);
+    if (source) {
+      base.x = source.x + 24;
+      base.y = source.y + 24;
+      base.width = source.width;
+      base.height = source.height;
+      base.value = source.value;
 
-    objects.push(object);
-    renderObject(object);
-
-    changed();
-
-    $('app').classList.remove('show-sidebar');
-
-    notify(
-      type === 'note'
-        ? 'Sticky Note added.'
-        : type === 'text'
-          ? 'Text Box added.'
-          : 'Timer added.'
-    );
-  }
-
-  function selectObject(element) {
-    document.querySelectorAll('.teaching-item')
-      .forEach(item => {
-        item.classList.remove('selected');
-      });
-
-    element.classList.add('selected');
-    element.style.zIndex = ++nextZ;
-  }
-
-  /* TIMER IMPLEMENTATION */
-
-  function formatTime(seconds) {
-    const n = Math.max(0, Math.floor(seconds));
-
-    return (
-      String(Math.floor(n / 60)).padStart(2, '0') +
-      ':' +
-      String(n % 60).padStart(2, '0')
-    );
-  }
-
-  function syncTimer(object) {
-    const timer = object.timer;
-
-    if (!timer.running) return;
-
-    if (timer.mode === 'countdown') {
-      timer.remaining = Math.max(
-        0,
-        Math.ceil(
-          (timer.endAt - Date.now()) / 1000
-        )
-      );
-
-      if (timer.remaining === 0) {
-        timer.running = false;
-        timer.endAt = null;
-        notify("Time's up!");
-        changed();
+      if (type === 'timer') {
+        base.timer = {
+          ...copy(source.timer),
+          running: false,
+          endAt: null,
+          startedAt: null
+        };
       }
-    } else {
-      timer.elapsed = Math.floor(
-        (Date.now() - timer.startedAt) / 1000
-      );
+    }
+
+    return base;
+  }
+
+  function typeObjects(type) {
+    return objects.filter(object => object.type === type);
+  }
+
+  function syncSidebar() {
+    for (const [type, id] of [
+      ['note', 'noteToggle'],
+      ['text', 'textToggle'],
+      ['timer', 'timerToggle']
+    ]) {
+      const visible = typeObjects(type).some(object => object.visible);
+      $(id).classList.toggle('active', visible);
+      $(id).setAttribute('aria-pressed', String(visible));
     }
   }
 
-  function renderTimer(object, body) {
+  function applyVisibility(object) {
+    const el = objectLayer.querySelector(
+      `[data-id="${object.id}"]`
+    );
+
+    if (el) el.hidden = !object.visible;
+    syncSidebar();
+  }
+
+  function toggleType(type) {
+    const matching = typeObjects(type);
+
+    if (!matching.length) {
+      const object = newObj(type);
+      objects.push(object);
+      renderObject(object);
+
+      toast(type === 'note' ? 'Sticky note added' :
+        type === 'text' ? 'Text box added' : 'Timer added');
+    } else {
+      const shouldShow = !matching.some(object => object.visible);
+
+      matching.forEach(object => {
+        object.visible = shouldShow;
+        applyVisibility(object);
+      });
+
+      toast(shouldShow
+        ? 'Tool shown'
+        : 'Tool hidden — click again to restore');
+    }
+
+    syncSidebar();
+    changed();
+    $('app').classList.remove('show-sidebar');
+  }
+
+  $('noteToggle').onclick = () => toggleType('note');
+  $('textToggle').onclick = () => toggleType('text');
+  $('timerToggle').onclick = () => toggleType('timer');
+
+  function duplicate(object) {
+    const duplicateObject = newObj(object.type, object);
+    objects.push(duplicateObject);
+    renderObject(duplicateObject);
+    syncSidebar();
+    changed();
+    toast('Duplicate created');
+  }
+
+  function removeObject(id) {
+    const index = objects.findIndex(object => object.id === id);
+    if (index < 0) return;
+
+    objects.splice(index, 1);
+
+    const el = objectLayer.querySelector(`[data-id="${id}"]`);
+    if (el) el.remove();
+
+    timerRenderers.delete(id);
+
+    syncSidebar();
+    changed();
+  }
+
+  /* TIMER */
+
+  function fmt(seconds) {
+    seconds = Math.max(0, Math.floor(seconds));
+
+    return (
+      String(Math.floor(seconds / 60)).padStart(2, '0') +
+      ':' +
+      String(seconds % 60).padStart(2, '0')
+    );
+  }
+
+  function makeTimer(object, body) {
     const timer = object.timer;
 
     const tabs = document.createElement('div');
     tabs.className = 'timer-tabs';
 
-    const countdownTab = document.createElement('button');
-    const stopwatchTab = document.createElement('button');
+    const countdown = document.createElement('button');
+    const stopwatch = document.createElement('button');
+    countdown.className = stopwatch.className = 'timer-tab';
+    countdown.textContent = 'Countdown';
+    stopwatch.textContent = 'Stopwatch';
 
-    countdownTab.className = 'timer-tab';
-    stopwatchTab.className = 'timer-tab';
-
-    countdownTab.textContent = 'Countdown';
-    stopwatchTab.textContent = 'Stopwatch';
-
-    tabs.append(countdownTab, stopwatchTab);
+    tabs.append(countdown, stopwatch);
 
     const display = document.createElement('div');
     display.className = 'timer-display';
 
-    const progress = document.createElement('div');
-    progress.className = 'timer-progress';
+    const track = document.createElement('div');
+    track.className = 'timer-track';
 
-    const progressFill = document.createElement('div');
-    progressFill.className = 'timer-progress-fill';
-    progress.append(progressFill);
+    const fill = document.createElement('div');
+    fill.className = 'timer-fill';
+    track.append(fill);
 
     const presets = document.createElement('div');
     presets.className = 'timer-presets';
@@ -1722,259 +757,234 @@ body.presenting .studio-controls {
     const custom = document.createElement('div');
     custom.className = 'timer-custom';
 
-    const customLabel = document.createElement('label');
-    customLabel.textContent = 'Minutes';
+    const label = document.createElement('label');
+    label.textContent = 'Minutes';
 
-    const customInput = document.createElement('input');
-    customInput.type = 'number';
-    customInput.min = '1';
-    customInput.max = '180';
-    customInput.value = String(timer.duration / 60);
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.min = '1';
+    input.max = '180';
+    input.value = timer.duration / 60;
 
-    const setButton = document.createElement('button');
-    setButton.className = 'btn';
-    setButton.textContent = 'Set';
-
-    custom.append(
-      customLabel,
-      customInput,
-      setButton
-    );
+    const set = document.createElement('button');
+    set.className = 'btn';
+    set.textContent = 'Set';
+    custom.append(label, input, set);
 
     const actions = document.createElement('div');
     actions.className = 'timer-actions';
 
-    const startButton = document.createElement('button');
-    startButton.className = 'btn btn-primary';
+    const start = document.createElement('button');
+    const reset = document.createElement('button');
+    start.className = 'btn red';
+    reset.className = 'btn';
+    reset.textContent = 'Reset';
+    actions.append(start, reset);
 
-    const resetButton = document.createElement('button');
-    resetButton.className = 'btn';
-    resetButton.textContent = 'Reset';
+    function sync() {
+      if (!timer.running) return;
 
-    actions.append(startButton, resetButton);
+      if (timer.mode === 'countdown') {
+        timer.remaining = Math.max(
+          0,
+          Math.ceil((timer.endAt - Date.now()) / 1000)
+        );
 
-    function refresh() {
-      syncTimer(object);
+        if (!timer.remaining) {
+          timer.running = false;
+          timer.endAt = null;
+          toast("Time's up!");
+          changed();
+        }
+      } else {
+        timer.elapsed = Math.floor(
+          (Date.now() - timer.startedAt) / 1000
+        );
+      }
+    }
 
-      const value =
+    function render() {
+      sync();
+
+      display.textContent = fmt(
         timer.mode === 'countdown'
           ? timer.remaining
-          : timer.elapsed;
+          : timer.elapsed
+      );
 
-      display.textContent = formatTime(value);
+      start.textContent = timer.running
+        ? 'Pause'
+        : timer.mode === 'countdown' &&
+          timer.remaining < timer.duration &&
+          timer.remaining > 0
+          ? 'Resume'
+          : 'Start';
 
-      countdownTab.classList.toggle(
+      countdown.classList.toggle(
         'active', timer.mode === 'countdown'
       );
 
-      stopwatchTab.classList.toggle(
+      stopwatch.classList.toggle(
         'active', timer.mode === 'stopwatch'
       );
 
-      presets.hidden = timer.mode !== 'countdown';
-      custom.hidden = timer.mode !== 'countdown';
+      presets.hidden = custom.hidden =
+        timer.mode !== 'countdown';
 
-      progressFill.style.width =
+      fill.style.width =
         timer.mode === 'countdown'
-          ? (
-              100 *
-              (timer.duration - timer.remaining) /
-              Math.max(1, timer.duration)
-            ) + '%'
+          ? ((timer.duration - timer.remaining) /
+            Math.max(1, timer.duration) * 100) + '%'
           : '0%';
-
-      startButton.textContent =
-        timer.running
-          ? 'Pause'
-          : timer.mode === 'countdown' &&
-            timer.remaining < timer.duration &&
-            timer.remaining > 0
-            ? 'Resume'
-            : 'Start';
     }
 
-    function stop() {
-      syncTimer(object);
-
+    function halt() {
+      sync();
       timer.running = false;
       timer.endAt = null;
       timer.startedAt = null;
-
       changed();
-      refresh();
+      render();
     }
 
-    countdownTab.onclick = () => {
-      stop();
-
+    countdown.onclick = () => {
+      halt();
       timer.mode = 'countdown';
       timer.remaining = timer.duration;
-
+      render();
       changed();
-      refresh();
     };
 
-    stopwatchTab.onclick = () => {
-      stop();
-
+    stopwatch.onclick = () => {
+      halt();
       timer.mode = 'stopwatch';
       timer.elapsed = 0;
-
+      render();
       changed();
-      refresh();
     };
 
     [1, 3, 5, 10, 15, 20].forEach(minutes => {
-      const button = document.createElement('button');
+      const b = document.createElement('button');
+      b.textContent = minutes + 'm';
 
-      button.textContent = minutes + 'm';
-
-      button.onclick = () => {
-        stop();
-
+      b.onclick = () => {
+        halt();
         timer.mode = 'countdown';
-        timer.duration = minutes * 60;
-        timer.remaining = timer.duration;
-
-        customInput.value = String(minutes);
-
+        timer.duration = timer.remaining = minutes * 60;
+        input.value = minutes;
+        render();
         changed();
-        refresh();
       };
 
-      presets.append(button);
+      presets.append(b);
     });
 
-    setButton.onclick = () => {
-      const minutes = Number(customInput.value);
-
-      if (!Number.isInteger(minutes) ||
-          minutes < 1 ||
-          minutes > 180) {
-        notify('Choose between 1 and 180 minutes.');
-        return;
+    set.onclick = () => {
+      const n = +input.value;
+      if (!Number.isInteger(n) || n < 1 || n > 180) {
+        return toast('Choose 1–180 minutes');
       }
 
-      stop();
-
+      halt();
       timer.mode = 'countdown';
-      timer.duration = minutes * 60;
-      timer.remaining = timer.duration;
-
+      timer.duration = timer.remaining = n * 60;
+      render();
       changed();
-      refresh();
     };
 
-    startButton.onclick = () => {
+    start.onclick = () => {
       if (timer.running) {
-        stop();
+        halt();
         return;
       }
 
       if (timer.mode === 'countdown') {
-        if (!timer.remaining) {
-          timer.remaining = timer.duration;
-        }
-
-        timer.endAt =
-          Date.now() + timer.remaining * 1000;
-
+        if (!timer.remaining) timer.remaining = timer.duration;
+        timer.endAt = Date.now() + timer.remaining * 1000;
       } else {
-        timer.startedAt =
-          Date.now() - timer.elapsed * 1000;
+        timer.startedAt = Date.now() - timer.elapsed * 1000;
       }
 
       timer.running = true;
-
+      render();
       changed();
-      refresh();
     };
 
-    resetButton.onclick = () => {
-      stop();
-
+    reset.onclick = () => {
+      halt();
       timer.remaining = timer.duration;
       timer.elapsed = 0;
-
+      render();
       changed();
-      refresh();
     };
 
     body.append(
       tabs,
       display,
-      progress,
+      track,
       presets,
       custom,
       actions
     );
 
-    timerViews.set(object.id, refresh);
-    refresh();
+    timerRenderers.set(object.id, render);
+    render();
   }
 
-  /* RENDER FLOATING OBJECT */
+  /* FLOATING PANELS */
 
   function renderObject(object) {
-    const element = document.createElement('section');
+    const el = document.createElement('section');
+    el.className = 'item ' + object.type;
+    el.dataset.id = object.id;
+    el.style.left = object.x + 'px';
+    el.style.top = object.y + 'px';
+    el.style.width = object.width + 'px';
+    el.style.height = object.height + 'px';
+    el.style.zIndex = ++nextZ;
+    el.hidden = !object.visible;
 
-    element.className =
-      'teaching-item ' + object.type;
+    const head = document.createElement('div');
+    head.className = 'item-head';
 
-    element.dataset.id = object.id;
-
-    element.style.left = object.x + 'px';
-    element.style.top = object.y + 'px';
-    element.style.width = object.width + 'px';
-    element.style.height = object.height + 'px';
-    element.style.zIndex = ++nextZ;
-
-    const header = document.createElement('div');
-    header.className = 'item-header';
-
-    const title = document.createElement('span');
-    title.className = 'item-title';
-
+    const title = document.createElement('b');
     title.textContent =
-      object.type === 'note'
-        ? 'Sticky Note'
-        : object.type === 'text'
-          ? 'Text Box'
-          : 'Timer / Stopwatch';
+      object.type === 'note' ? 'Sticky Note' :
+      object.type === 'text' ? 'Text Box' : 'Timer / Stopwatch';
 
-    const headerActions = document.createElement('div');
-    headerActions.className = 'item-header-actions';
+    const icons = document.createElement('span');
+    icons.className = 'icons';
 
-    const removeButton = document.createElement('button');
-    removeButton.className = 'item-icon-btn';
-    removeButton.textContent = '×';
-    removeButton.title = 'Remove this tool';
-    removeButton.setAttribute(
-      'aria-label', 'Remove ' + title.textContent
-    );
+    const dup = document.createElement('button');
+    dup.className = 'icon-btn';
+    dup.textContent = '⧉';
+    dup.title = 'Duplicate this tool';
+    dup.setAttribute('aria-label', 'Duplicate ' + title.textContent);
+    dup.onclick = () => duplicate(object);
 
-    removeButton.onclick = () => {
-      removeObject(object.id);
-    };
+    const close = document.createElement('button');
+    close.className = 'icon-btn';
+    close.textContent = '×';
+    close.title = 'Delete this tool';
+    close.setAttribute('aria-label', 'Delete ' + title.textContent);
+    close.onclick = () => removeObject(object.id);
 
-    headerActions.append(removeButton);
-    header.append(title, headerActions);
+    icons.append(dup, close);
+    head.append(title, icons);
 
     const body = document.createElement('div');
-    body.className = 'item-content';
+    body.className = 'item-body';
 
     if (object.type === 'timer') {
-      renderTimer(object, body);
-
+      makeTimer(object, body);
     } else {
       const textarea = document.createElement('textarea');
-
       textarea.placeholder =
         object.type === 'note'
-          ? 'Write a quick note or teaching prompt…'
-          : 'Type your example or explanation…';
+          ? 'Write a quick teaching prompt…'
+          : 'Type an explanation or example…';
 
-      textarea.value = object.value || '';
+      textarea.value = object.value;
 
       textarea.oninput = () => {
         object.value = textarea.value;
@@ -1984,362 +994,256 @@ body.presenting .studio-controls {
       body.append(textarea);
     }
 
-    element.append(header, body);
-    layer.append(element);
+    el.append(head, body);
+    objectLayer.append(el);
 
-    element.addEventListener('pointerdown', () => {
-      selectObject(element);
-    });
-
-    /* DRAG USING THE HEADER */
+    el.onpointerdown = () => {
+      document.querySelectorAll('.item').forEach(item =>
+        item.classList.remove('selected')
+      );
+      el.classList.add('selected');
+      el.style.zIndex = ++nextZ;
+    };
 
     let drag = null;
 
-    header.addEventListener('pointerdown', event => {
-      if (event.target.closest('button')) return;
-
-      if (event.pointerType === 'mouse' &&
-          event.button !== 0) return;
-
-      selectObject(element);
+    head.onpointerdown = e => {
+      if (e.target.closest('button')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
 
       drag = {
-        pointerId: event.pointerId,
-        startX: event.clientX,
-        startY: event.clientY,
-        x: object.x,
-        y: object.y
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        left: object.x,
+        top: object.y
       };
 
-      header.setPointerCapture(event.pointerId);
-    });
+      head.setPointerCapture(e.pointerId);
+    };
 
-    header.addEventListener('pointermove', event => {
-      if (!drag ||
-          event.pointerId !== drag.pointerId) return;
-
-      const maxX = Math.max(
-        0, board.clientWidth - 60
-      );
-
-      const maxY = Math.max(
-        0, board.clientHeight - 40
-      );
+    head.onpointermove = e => {
+      if (!drag || drag.id !== e.pointerId) return;
 
       object.x = Math.max(
         0,
         Math.min(
-          maxX,
-          drag.x + event.clientX - drag.startX
+          board.clientWidth - 60,
+          drag.left + e.clientX - drag.x
         )
       );
 
       object.y = Math.max(
         0,
         Math.min(
-          maxY,
-          drag.y + event.clientY - drag.startY
+          board.clientHeight - 40,
+          drag.top + e.clientY - drag.y
         )
       );
 
-      element.style.left = object.x + 'px';
-      element.style.top = object.y + 'px';
-    });
+      el.style.left = object.x + 'px';
+      el.style.top = object.y + 'px';
+    };
 
-    function endDrag() {
-      if (!drag) return;
+    head.onpointerup = () => {
+      if (drag) {
+        drag = null;
+        changed();
+      }
+    };
 
-      drag = null;
-      changed();
-    }
-
-    header.addEventListener('pointerup', endDrag);
-    header.addEventListener('pointercancel', endDrag);
-
-    /* SAVE RESIZING */
+    head.onpointercancel = () => drag = null;
 
     const observer = new ResizeObserver(() => {
-      if (!element.isConnected) {
+      if (!el.isConnected) {
         observer.disconnect();
         return;
       }
 
-      const width = Math.round(element.offsetWidth);
-      const height = Math.round(element.offsetHeight);
+      const width = Math.round(el.offsetWidth);
+      const height = Math.round(el.offsetHeight);
 
-      if (width !== object.width ||
-          height !== object.height) {
-
+      if (object.width !== width || object.height !== height) {
         object.width = width;
         object.height = height;
-
         changed();
       }
     });
 
-    observer.observe(element);
+    observer.observe(el);
   }
 
-  function removeObject(id) {
-    const index = objects.findIndex(
-      object => object.id === id
-    );
+  /* WORKSPACE ACTIONS */
 
-    if (index === -1) return;
-
-    objects.splice(index, 1);
-
-    const element = layer.querySelector(
-      '[data-id="' + id + '"]'
-    );
-
-    if (element) element.remove();
-
-    timerViews.delete(id);
-
-    changed();
-  }
-
-  /* CLEAR WORKSPACE */
-
-  function clearEverything() {
+  function clearAll() {
     objects = [];
-    layer.replaceChildren();
-
-    timerViews.clear();
-
+    objectLayer.replaceChildren();
+    timerRenderers.clear();
     strokes = [];
-    undoStack = [];
-    redoStack = [];
-    currentStroke = null;
+    undo = [];
+    redo = [];
+    drawing = null;
 
-    redraw();
-
+    paint();
     selectTool('select');
-
+    syncSidebar();
     changed();
-    notify('Workspace cleared.');
+    toast('Workspace cleared');
   }
 
-  $('clearWorkspace').onclick = () => {
+  $('clearWorkspace').onclick = () =>
     ask(
       'Clear the entire workspace?',
-      'This removes all drawings, notes, text boxes, and timers.',
-      clearEverything
+      'This deletes all panels and drawings, including any hidden panels.',
+      clearAll
     );
-  };
 
-  /* SAVE / IMPORT */
-
-  $('saveWorkspace').onclick = () => {
+  $('save').onclick = () => {
     saveNow();
-    notify('Workspace saved on this device.');
+    toast('Saved on this device');
   };
 
-  $('downloadWorkspace').onclick =
-    downloadWorkspace;
+  $('download').onclick = download;
+  $('import').onclick = () => $('importFile').click();
 
-  $('openWorkspace').onclick = () => {
-    $('importFile').click();
-  };
-
-  function loadWorkspace(data) {
+  function load(data) {
     if (!data ||
-        !Array.isArray(data.objects) ||
-        !Array.isArray(data.strokes)) {
-      throw new Error('Invalid workspace file');
+      !Array.isArray(data.objects) ||
+      !Array.isArray(data.strokes)) {
+      throw Error('Invalid workspace');
     }
 
     objects = [];
-    layer.replaceChildren();
-    timerViews.clear();
+    objectLayer.replaceChildren();
+    timerRenderers.clear();
 
     strokes = data.strokes;
-    undoStack = [];
-    redoStack = [];
+    undo = [];
+    redo = [];
 
     objects = data.objects
-      .filter(object =>
-        object &&
-        ['note', 'text', 'timer'].includes(object.type)
-      )
+      .filter(object => object &&
+        ['note', 'text', 'timer'].includes(object.type))
       .slice(0, 100)
-      .map(object => {
-        const result = {
-          ...object,
-          id: 'tool-' + nextId++,
-          x: Number(object.x) || 0,
-          y: Number(object.y) || 0,
-          width: Math.max(
-            195, Number(object.width) || 310
-          ),
-          height: Math.max(
-            135, Number(object.height) || 210
-          ),
-          value: String(object.value || '')
-        };
-
-        if (result.type === 'timer') {
-          result.timer = {
-            mode: 'countdown',
-            duration: 300,
-            remaining: 300,
-            elapsed: 0,
-            running: false,
-            endAt: null,
-            startedAt: null,
-            ...(object.timer || {})
-          };
+      .map(object => ({
+        id: 'item-' + nextId++,
+        type: object.type,
+        x: Math.max(0, Number(object.x) || 0),
+        y: Math.max(0, Number(object.y) || 0),
+        width: Math.max(190, Number(object.width) || 305),
+        height: Math.max(140, Number(object.height) || 210),
+        visible: object.visible !== false,
+        value: String(object.value || ''),
+        timer: {
+          mode: 'countdown',
+          duration: 300,
+          remaining: 300,
+          elapsed: 0,
+          running: false,
+          endAt: null,
+          startedAt: null,
+          ...(object.timer || {})
         }
-
-        return result;
-      });
+      }));
 
     objects.forEach(renderObject);
 
-    grid = Boolean(data.grid);
-
+    grid = !!data.grid;
     board.classList.toggle('grid', grid);
+    $('grid').textContent = grid ? 'Hide Grid' : 'Show Grid';
 
-    $('toggleGrid').textContent =
-      grid ? 'Hide Grid' : 'Show Grid';
-
-    redraw();
+    syncSidebar();
+    paint();
     changed();
   }
 
-  $('importFile').onchange = async event => {
-    const file = event.target.files[0];
-
+  $('importFile').onchange = async e => {
+    const file = e.target.files[0];
     if (!file) return;
 
     try {
-      const data = JSON.parse(await file.text());
-
-      loadWorkspace(data);
-
-      notify('Workspace opened successfully.');
-
+      load(JSON.parse(await file.text()));
+      toast('Workspace opened');
     } catch (error) {
-      notify('Unable to open that workspace file.');
+      toast('Unable to open that workspace file');
     }
 
-    event.target.value = '';
+    e.target.value = '';
   };
 
-  /* SIDEBAR ACTIONS */
-
-  $('addNote').onclick = () => addObject('note');
-  $('addText').onclick = () => addObject('text');
-  $('addTimer').onclick = () => addObject('timer');
-
-  $('activateWhiteboard').onclick = () => {
-    selectTool('pen');
-    $('app').classList.remove('show-sidebar');
-  };
-
-  $('activateSpotlight').onclick = () => {
-    selectTool('spotlight');
-    $('app').classList.remove('show-sidebar');
-  };
-
-  $('mobileTools').onclick = () => {
-    $('app').classList.toggle('show-sidebar');
-  };
-
-  /* PRESENTATION MODE */
-
-  function setPresentation(enabled) {
-    presenting = enabled;
-
-    document.body.classList.toggle(
-      'presenting',
-      enabled
-    );
+  function present(on) {
+    presenting = on;
+    document.body.classList.toggle('presenting', on);
 
     const old = $('exitPresent');
-
     if (old) old.remove();
 
-    if (enabled) {
-      const exitButton = document.createElement('button');
-
-      exitButton.id = 'exitPresent';
-      exitButton.className = 'btn btn-primary';
-      exitButton.textContent = 'Exit Presentation';
-
-      exitButton.onclick = () => {
-        setPresentation(false);
-      };
-
-      document.body.append(exitButton);
+    if (on) {
+      const button = document.createElement('button');
+      button.id = 'exitPresent';
+      button.className = 'btn red';
+      button.textContent = 'Exit Presentation';
+      button.onclick = () => present(false);
+      document.body.append(button);
     }
 
     requestAnimationFrame(resizeCanvas);
   }
 
-  $('present').onclick = () => {
-    setPresentation(true);
-  };
+  $('present').onclick = () => present(true);
 
-  document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
+  $('mobileTools').onclick = () =>
+    $('app').classList.toggle('show-sidebar');
 
-    if (!$('confirmModal').hidden) {
-      $('confirmModal').hidden = true;
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+
+    if (!$('confirm').hidden) {
+      $('confirm').hidden = true;
       return;
     }
 
     if (presenting) {
-      setPresentation(false);
+      present(false);
       return;
     }
 
     $('app').classList.remove('show-sidebar');
   });
 
-  /* ONE-TIME SAVING NOTICE */
-
-  $('acknowledgeSaving').onclick = () => {
+  $('ack').onclick = () => {
     try {
-      localStorage.setItem(NOTICE_KEY, 'yes');
-    } catch (error) {}
+      localStorage.setItem(ACK, 'yes');
+    } catch (e) {}
 
-    $('savingNotice').hidden = true;
+    $('notice').hidden = true;
   };
-
-  /* TIMER UPDATES */
-
-  setInterval(() => {
-    for (const refresh of timerViews.values()) {
-      refresh();
-    }
-  }, 250);
 
   /* STARTUP */
 
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(STORE);
+    if (saved) load(JSON.parse(saved));
 
-    if (saved) {
-      loadWorkspace(JSON.parse(saved));
+    if (!localStorage.getItem(ACK)) {
+      $('notice').hidden = false;
     }
-
-    if (!localStorage.getItem(NOTICE_KEY)) {
-      $('savingNotice').hidden = false;
-    }
-  } catch (error) {
-    console.warn('Could not restore workspace:', error);
+  } catch (e) {
+    console.warn('Could not restore workspace', e);
   }
 
   selectTool('select');
+  syncSidebar();
 
   new ResizeObserver(resizeCanvas).observe(board);
-
   resizeCanvas();
 
+  setInterval(() => {
+    for (const render of timerRenderers.values()) {
+      render();
+    }
+  }, 250);
 })();
 </script>
-
 </body>
 </html>
