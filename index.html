@@ -60,10 +60,18 @@ main{padding:14px;min-width:0;display:flex;flex-direction:column;gap:12px}
 .welcome{max-width:780px;margin:8vh auto;text-align:center;padding:25px}
 .welcome h1{font-size:clamp(28px,4vw,42px);letter-spacing:-1.8px;margin:0 0 9px}
 .welcome p{color:var(--muted);line-height:1.6}
-.startcards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px;text-align:left}
-.startcard{border:1px solid var(--line);border-radius:12px;padding:17px;background:#fff}
-.startcard b{display:block;margin:9px 0 5px}
-.startcard span{font-size:11px;color:var(--muted);line-height:1.4}
+.start-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:30px auto 0;max-width:850px;text-align:left}
+.start-action{display:flex;align-items:center;gap:13px;text-align:left;width:100%;min-height:94px;padding:17px;background:#fff;border:1px solid var(--line);border-radius:13px;color:var(--navy);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.start-action:hover{transform:translateY(-2px);border-color:#e5aab3;box-shadow:0 8px 22px #1726330d}
+.start-action .start-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:11px;font-size:22px;font-weight:800}
+.start-action b{display:block;font-size:14px;margin-bottom:5px}
+.start-action small{display:block;color:var(--muted);font-size:11px;line-height:1.45}
+.start-arrow{margin-left:auto;color:#9aa3a9;font-size:16px}
+.start-add .start-icon{background:#fcebed;color:#b52b42}
+.start-template .start-icon{background:#eaf4f3;color:#008e91}
+.start-open .start-icon{background:#f5f1e9;color:#94713c}
+.start-present .start-icon{background:#edf0f5;color:#435d7b}
+.welcome-note{margin-top:22px;color:#89939a;font-size:11px}
 .notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#172633;color:white;border-radius:9px;padding:11px 15px;font-size:12px;z-index:30;display:none}
 .notice.show{display:block}
 .modal{position:fixed;inset:0;background:#0b19299a;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px}
@@ -71,6 +79,11 @@ main{padding:14px;min-width:0;display:flex;flex-direction:column;gap:12px}
 .dialog h2{margin:0 0 10px}
 .dialog p{color:var(--muted);font-size:13px;line-height:1.55}
 .dialog .actions{justify-content:flex-end;margin-top:18px}
+.template-options{display:grid;gap:8px;margin-top:16px}
+.template-option{display:block;text-align:left;padding:12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--navy)}
+.template-option:hover{border-color:#e5aab3;background:#fffafb}
+.template-option b,.template-option small{display:block}
+.template-option small{margin-top:4px;color:var(--muted);font-size:11px}
 .timer-display{font-size:clamp(60px,12vw,108px);font-weight:760;letter-spacing:-5px;font-variant-numeric:tabular-nums;text-align:center;margin:20px 0}
 .timer-center{max-width:650px;margin:35px auto;text-align:center}
 .timer-presets{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:18px}
@@ -89,10 +102,12 @@ main{padding:14px;min-width:0;display:flex;flex-direction:column;gap:12px}
 .nav span:not(.active),.right{display:none}
 .app{display:block;height:calc(100dvh - 55px)}
 aside{display:none}
+.app.show-tools aside{display:block;position:fixed;z-index:40;top:55px;bottom:0;left:0;width:min(86vw,300px);box-shadow:10px 0 30px #17263320}
+.app.show-tools:after{content:"";position:fixed;z-index:35;inset:55px 0 0;background:#17263355}
 main{padding:7px;gap:7px}
 .topbar{padding:8px}
 .sub{display:none}
-.startcards{grid-template-columns:1fr}
+.start-actions{grid-template-columns:1fr}
 .canvas-tools{width:100%}
 .toolbtn{padding:8px 7px}
 .object{max-width:100%;min-width:150px}
@@ -134,17 +149,17 @@ main{padding:7px;gap:7px}
 <div class="objects" id="objects">
 <div class="welcome" id="welcome">
 <h1>A workspace for the way you teach.</h1>
-<p>Start with a blank canvas, add a tool, or combine several tools to create your own examples and activities.</p>
-<div class="startcards">
-<div class="startcard"><b>＋ Add a Tool</b><span>Choose from the teaching tools in the sidebar.</span></div>
-<div class="startcard"><b>▤ Choose a Template</b><span>Start with an optional structure for your activity.</span></div>
-<div class="startcard"><b>↗ Open a Workspace</b><span>Import a previously downloaded workspace.</span></div>
+<p>Choose how you want to begin. You can add more tools at any time and combine them on the same canvas.</p>
+<div class="start-actions">
+<button class="start-action start-add" id="startAddTool" type="button"><span class="start-icon">＋</span><span><b>Add a teaching tool</b><small>Browse the tools and add one to your canvas.</small></span><span class="start-arrow">↗</span></button>
+<button class="start-action start-template" id="startChooseTemplate" type="button"><span class="start-icon">▤</span><span><b>Choose a template</b><small>Start with a ready-made teaching layout.</small></span><span class="start-arrow">↗</span></button>
+<button class="start-action start-open" id="startOpenWorkspace" type="button"><span class="start-icon">↗</span><span><b>Open a workspace</b><small>Import a workspace you previously downloaded.</small></span><span class="start-arrow">↗</span></button>
+<button class="start-action start-present" id="startPresent" type="button"><span class="start-icon">▷</span><span><b>Start presenting</b><small>Present your current canvas full screen.</small></span><span class="start-arrow">↗</span></button>
 </div>
-<div style="margin-top:20px">
-<button class="btn" id="templateBtn">Choose a template</button>
-<button class="btn" id="importBtn">Import workspace</button>
+<div class="welcome-note">Your workspace stays on this device unless you export it.</div>
+<button class="btn hidden" id="templateBtn" type="button">Choose a template</button>
+<button class="btn hidden" id="importBtn" type="button">Import workspace</button>
 <input type="file" id="importFile" accept=".json" hidden>
-</div>
 </div>
 </div>
 </div>
@@ -158,6 +173,19 @@ main{padding:7px;gap:7px}
 <p>This removes the objects currently on the canvas. Your saved workspace file will not be changed.</p>
 <div class="actions"><button class="btn" id="cancelClear">Cancel</button><button class="btn red" id="confirmClear">Clear workspace</button></div>
 </div>
+</div>
+<div class="modal hidden" id="templateChooser" role="dialog" aria-modal="true" aria-labelledby="templateChooserTitle">
+  <div class="dialog">
+    <h2 id="templateChooserTitle">Choose a starting layout</h2>
+    <p>Pick a structure to add to your workspace. You can edit or remove every tool afterward.</p>
+    <div class="template-options">
+      <button class="template-option" data-template="blank"><b>Blank canvas</b><small>Start with an empty workspace.</small></button>
+      <button class="template-option" data-template="math"><b>Math lesson</b><small>Graphing plane, manipulatives, and session notes.</small></button>
+      <button class="template-option" data-template="literacy"><b>Literacy activity</b><small>Word builder, reading guide, and session notes.</small></button>
+      <button class="template-option" data-template="discussion"><b>Discussion &amp; check-in</b><small>Quick poll, understanding check, and random picker.</small></button>
+    </div>
+    <div class="actions"><button class="btn" id="cancelTemplate">Cancel</button></div>
+  </div>
 </div>
 <script>
 (()=>{
@@ -255,26 +283,19 @@ function toast(m){
 $('toast').textContent=m;$('toast').classList.add('show');
 setTimeout(()=>$('toast').classList.remove('show'),2300);
 }
-
-/* FIXED: Tool creation remains safe after clearing the workspace. */
 function addObject(title,body){
-  const welcome=$('welcome');
-  if(welcome) welcome.classList.add('hidden');
-
-  const el=document.createElement('div');
-  el.className='object';
-  el.innerHTML='<h3></h3><div class="body"></div><div style="text-align:right;margin-top:8px"><button class="btn remove">Remove</button></div>';
-  el.querySelector('h3').textContent=title;
-  el.querySelector('.body').append(body);
-  el.querySelector('.remove').onclick=()=>{
-    el.remove();
-    if(!$('objects').querySelector('.object')){
-      const welcome=$('welcome');
-      if(welcome) welcome.classList.remove('hidden');
-    }
-  };
-  $('objects').append(el);
-  return el;
+const welcome=$('welcome');
+if(welcome)welcome.classList.add('hidden');
+const el=document.createElement('div');el.className='object';
+el.innerHTML='<h3></h3><div class="body"></div><div style="text-align:right;margin-top:8px"><button class="btn remove">Remove</button></div>';
+el.querySelector('h3').textContent=title;el.querySelector('.body').append(body);
+el.querySelector('.remove').onclick=()=>{
+el.remove();
+if(!$('objects').querySelector('.object')){
+const welcome=$('welcome');if(welcome)welcome.classList.remove('hidden');
+}
+};
+$('objects').append(el);return el;
 }
 function field(placeholder='Type here…'){
 const t=document.createElement('textarea');t.placeholder=placeholder;return t;
@@ -379,7 +400,7 @@ body.append(button('Show pointer',()=>toast('Move your cursor over the canvas to
 else{
 body.append(field('Add your example or instructions…'));
 }
-addObject(name,body);toast(name+' added to workspace.');
+addObject(name,body);$('.app').classList.remove('show-tools');toast(name+' added to workspace.');
 }
 function workspaceData(){
 return {version:1,objects:[...$('objects').querySelectorAll('.object')].map(o=>({title:o.querySelector('h3').textContent,content:[...o.querySelectorAll('textarea,input')].map(x=>x.value)})),strokes};
@@ -397,23 +418,22 @@ toast('Workspace downloaded.');
 $('save').onclick=saveWorkspace;$('download').onclick=downloadWorkspace;
 $('clearObjects').onclick=()=>$('confirm').classList.remove('hidden');
 $('cancelClear').onclick=()=>$('confirm').classList.add('hidden');
-
-/* FIXED: Clear only added objects; retain the welcome element for future use. */
 $('confirmClear').onclick=()=>{
-  $('objects').querySelectorAll('.object').forEach(el=>el.remove());
-
-  const welcome=$('welcome');
-  if(welcome) welcome.classList.remove('hidden');
-
-  strokes=[];
-  redo=[];
-  active=null;
-  paint();
-
-  $('confirm').classList.add('hidden');
-  toast('Workspace cleared. You can add teaching tools again.');
+$('objects').querySelectorAll('.object').forEach(el=>el.remove());
+const welcome=$('welcome');
+if(welcome)welcome.classList.remove('hidden');
+strokes=[];redo=[];active=null;paint();
+$('confirm').classList.add('hidden');
+$('toolSubtitle').textContent='Choose a tool to get started';
+$('stageTitle').textContent='Your teaching canvas';
+$('stageDesc').textContent='Choose how you want to begin. You can add more tools at any time.';
+toast('Workspace cleared. You can start again.');
 };
-$('importBtn').onclick=()=>$('importFile').click();
+function openTemplateChooser(){
+$('templateChooser').classList.remove('hidden');
+}
+function openImportPicker(){ $('importFile').click(); }
+$('importBtn').onclick=openImportPicker;
 $('importFile').onchange=async e=>{
 const f=e.target.files[0];if(!f)return;
 try{
@@ -422,9 +442,42 @@ const d=JSON.parse(await f.text());
 strokes=d.strokes||[];paint();toast('Workspace imported.');
 }catch{toast('Could not read that workspace file.');}
 };
-$('templateBtn').onclick=()=>{
-addTool('Graphic Organizers');addTool('Session Notes');toast('Starter structure added.');
+$('templateBtn').onclick=openTemplateChooser;
+$('startAddTool').onclick=()=>{
+const app=$('.app');
+if(window.matchMedia('(max-width:760px)').matches){
+app.classList.add('show-tools');
+$('search').focus();
+}else{
+$('search').focus();
+$('categories').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+toast('Choose a teaching tool from the sidebar.');
 };
+$('startChooseTemplate').onclick=openTemplateChooser;
+$('startOpenWorkspace').onclick=openImportPicker;
+$('startPresent').onclick=()=>$('present').click();
+$('cancelTemplate').onclick=()=>$('templateChooser').classList.add('hidden');
+$('templateChooser').addEventListener('click',e=>{
+if(e.target===$('templateChooser'))$('templateChooser').classList.add('hidden');
+});
+document.querySelectorAll('[data-template]').forEach(b=>b.onclick=()=>{
+const kind=b.dataset.template;
+const sets={
+blank:[],
+math:['Interactive Graphing Plane','Virtual Math Manipulatives','Session Notes'],
+literacy:['Word Builder / Letter Tiles','Reading Guide / Focus Strip','Session Notes'],
+discussion:['Quick Poll / Multiple Choice','Traffic Light / Understanding Check','Random Picker']
+};
+$('templateChooser').classList.add('hidden');
+if(kind==='blank'){
+$('objects').querySelectorAll('.object').forEach(el=>el.remove());
+const welcome=$('welcome');if(welcome)welcome.classList.remove('hidden');
+toast('Blank canvas ready.');return;
+}
+(sets[kind]||[]).forEach(addTool);
+toast('Template added. You can customize the tools.');
+});
 let presenting=false;
 $('present').onclick=()=>{
 presenting=!presenting;document.body.classList.toggle('presenting',presenting);
