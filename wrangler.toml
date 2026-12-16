@@ -1,0 +1,17 @@
+name = "tme-curriculum-library-preview"
+main = "worker/index.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[vars]
+SHEET_TAB = "Website Card Data"
+RELEASE_MODE = "preview"
+
+[previews.vars]
+SHEET_TAB = "Website Card Data"
+RELEASE_MODE = "preview"
