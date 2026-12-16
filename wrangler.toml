@@ -15,3 +15,12 @@ RELEASE_MODE = "preview"
 [previews.vars]
 SHEET_TAB = "Website Card Data"
 RELEASE_MODE = "preview"
+
+[previews.observability]
+enabled = true
+head_sampling_rate = 1
+
+[previews.observability.logs]
+enabled = true
+invocation_logs = true
+persist = true
