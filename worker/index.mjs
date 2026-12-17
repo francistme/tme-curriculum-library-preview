@@ -1,583 +1,787 @@
-import {parseCatalog,inventoryDocument,driveId,sourceUrl} from './catalog.mjs';
+import {
+  parseCatalog,
+  inventoryDocument,
+  driveId,
+  sourceUrl
+} from './catalog.mjs';
 
-const encoder=new TextEncoder(), MAX_PDF=80*1024*1024;
+const encoder = new TextEncoder();
+const MAX_PDF = 80 * 1024 * 1024;
 
-const b64url=bytes=>btoa(String.fromCharCode(...bytes))
-.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,'');
+const b64url = bytes =>
+  btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/g, '');
 
-const json=(body,status=200)=>new Response(JSON.stringify(body),{
- status,
- headers:{
-  'Content-Type':'application/json; charset=utf-8',
-  'Cache-Control':'no-store',
-  'X-Content-Type-Options':'nosniff'
- }
-});
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff'
+    }
+  });
 
-const scope='https://www.googleapis.com/auth/spreadsheets.readonly https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/documents.readonly';
+const scope =
+  'https://www.googleapis.com/auth/spreadsheets.readonly ' +
+  'https://www.googleapis.com/auth/drive.readonly ' +
+  'https://www.googleapis.com/auth/documents.readonly';
 
-let tokenCache=null,catalogCache=null,reviewCache=null;
+let tokenCache = null;
+let catalogCache = null;
+let reviewCache = null;
 
 class DiagnosticError extends Error {
- constructor(stage,httpStatus){
-  super(stage);
-  this.stage=stage;
-  this.httpStatus=httpStatus;
- }
+  constructor(stage, httpStatus) {
+    super(stage);
+    this.stage = stage;
+    this.httpStatus = httpStatus;
+  }
 }
 
-const digest=async s=>b64url(new Uint8Array(
- await crypto.subtle.digest('SHA-256',encoder.encode(s))
-));
-
-async function token(env){
- const secret=env.GOOGLE_SERVICE_ACCOUNT_JSON;
-
- if(!secret)
-  throw new DiagnosticError('GOOGLE_CREDENTIAL_MISSING');
-
- const identity=await digest(secret);
-
- if(tokenCache?.identity===identity&&tokenCache.until>Date.now())
-  return tokenCache.value;
-
- let credentials;
-
- try{
-  credentials=JSON.parse(secret);
- }catch{
-  throw new DiagnosticError('GOOGLE_CREDENTIAL_JSON_INVALID');
- }
-
- const {client_email,private_key,private_key_id}=credentials||{};
-
- if(typeof client_email!=='string'||typeof private_key!=='string'||!client_email||!private_key)
-  throw new DiagnosticError('GOOGLE_CREDENTIAL_FIELDS_INVALID');
-
- let key;
-
- try{
-  const body=private_key.replace(
-   /-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,''
+const digest = async s =>
+  b64url(
+    new Uint8Array(
+      await crypto.subtle.digest('SHA-256', encoder.encode(s))
+    )
   );
 
-  const bytes=Uint8Array.from(atob(body),c=>c.charCodeAt(0));
+async function token(env) {
+  const secret = env.GOOGLE_SERVICE_ACCOUNT_JSON;
 
-  key=await crypto.subtle.importKey(
-   'pkcs8',
-   bytes,
-   {name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},
-   false,
-   ['sign']
+  if (!secret) {
+    throw new DiagnosticError('GOOGLE_CREDENTIAL_MISSING');
+  }
+
+  const identity = await digest(secret);
+
+  if (
+    tokenCache?.identity === identity &&
+    tokenCache.until > Date.now()
+  ) {
+    return tokenCache.value;
+  }
+
+  let credentials;
+
+  try {
+    credentials = JSON.parse(secret);
+  } catch {
+    throw new DiagnosticError('GOOGLE_CREDENTIAL_JSON_INVALID');
+  }
+
+  const {
+    client_email,
+    private_key,
+    private_key_id
+  } = credentials || {};
+
+  if (
+    typeof client_email !== 'string' ||
+    typeof private_key !== 'string' ||
+    !client_email ||
+    !private_key
+  ) {
+    throw new DiagnosticError('GOOGLE_CREDENTIAL_FIELDS_INVALID');
+  }
+
+  let key;
+
+  try {
+    const body = private_key.replace(
+      /-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,
+      ''
+    );
+
+    const bytes = Uint8Array.from(
+      atob(body),
+      c => c.charCodeAt(0)
+    );
+
+    key = await crypto.subtle.importKey(
+      'pkcs8',
+      bytes,
+      {
+        name: 'RSASSA-PKCS1-v1_5',
+        hash: 'SHA-256'
+      },
+      false,
+      ['sign']
+    );
+  } catch {
+    throw new DiagnosticError('GOOGLE_PRIVATE_KEY_INVALID');
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  const uri = 'https://oauth2.googleapis.com/token';
+
+  const head = b64url(
+    encoder.encode(
+      JSON.stringify({
+        alg: 'RS256',
+        typ: 'JWT',
+        ...(private_key_id ? { kid: private_key_id } : {})
+      })
+    )
   );
- }catch{
-  throw new DiagnosticError('GOOGLE_PRIVATE_KEY_INVALID');
- }
 
- const now=Math.floor(Date.now()/1000);
- const uri='https://oauth2.googleapis.com/token';
+  const payload = b64url(
+    encoder.encode(
+      JSON.stringify({
+        iss: client_email,
+        scope,
+        aud: uri,
+        iat: now,
+        exp: now + 3600
+      })
+    )
+  );
 
- const head=b64url(encoder.encode(JSON.stringify({
-  alg:'RS256',
-  typ:'JWT',
-  ...(private_key_id?{kid:private_key_id}:{})
- })));
+  const message = head + '.' + payload;
 
- const payload=b64url(encoder.encode(JSON.stringify({
-  iss:client_email,
-  scope,
-  aud:uri,
-  iat:now,
-  exp:now+3600
- })));
+  const signature = b64url(
+    new Uint8Array(
+      await crypto.subtle.sign(
+        'RSASSA-PKCS1-v1_5',
+        key,
+        encoder.encode(message)
+      )
+    )
+  );
 
- const message=head+'.'+payload;
+  let res;
 
- const signature=b64url(new Uint8Array(
-  await crypto.subtle.sign(
-   'RSASSA-PKCS1-v1_5',
-   key,
-   encoder.encode(message)
-  )
- ));
+  try {
+    res = await fetch(uri, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: new URLSearchParams({
+        grant_type:
+          'urn:ietf:params:oauth:grant-type:jwt-bearer',
+        assertion: message + '.' + signature
+      }).toString()
+    });
+  } catch {
+    throw new DiagnosticError('GOOGLE_OAUTH_NETWORK_ERROR');
+  }
 
- let res;
+  if (!res.ok) {
+    throw new DiagnosticError(
+      'GOOGLE_OAUTH_REJECTED',
+      res.status
+    );
+  }
 
- try{
-  res=await fetch(uri,{
-   method:'POST',
-   headers:{
-    'Content-Type':'application/x-www-form-urlencoded'
-   },
-   body:new URLSearchParams({
-    grant_type:'urn:ietf:params:oauth:grant-type:jwt-bearer',
-    assertion:message+'.'+signature
-   }).toString()
+  const data = await res.json();
+
+  if (!data.access_token) {
+    throw new DiagnosticError('GOOGLE_OAUTH_TOKEN_MISSING');
+  }
+
+  tokenCache = {
+    identity,
+    value: data.access_token,
+    until:
+      Date.now() +
+      Math.max(0, (Number(data.expires_in || 3600) - 120) * 1000)
+  };
+
+  return data.access_token;
+}
+
+async function google(url, env, headers = {}) {
+  return fetch(url, {
+    headers: {
+      Authorization: 'Bearer ' + await token(env),
+      ...headers
+    },
+    redirect: 'error'
   });
- }catch{
-  throw new DiagnosticError('GOOGLE_OAUTH_NETWORK_ERROR');
- }
-
- if(!res.ok)
-  throw new DiagnosticError('GOOGLE_OAUTH_REJECTED',res.status);
-
- const data=await res.json();
-
- if(!data.access_token)
-  throw new DiagnosticError('GOOGLE_OAUTH_TOKEN_MISSING');
-
- tokenCache={
-  identity,
-  value:data.access_token,
-  until:Date.now()+Math.max(
-   0,
-   (Number(data.expires_in||3600)-120)*1000
-  )
- };
-
- return data.access_token;
 }
 
-async function google(url,env,headers={}){
- return fetch(url,{
-  headers:{
-   Authorization:'Bearer '+await token(env),
-   ...headers
-  },
-  redirect:'error'
- });
+async function rows(env) {
+  const sheetId = String(env.SHEET_ID || '').trim();
+
+  if (!/^[A-Za-z0-9_-]{15,150}$/.test(sheetId)) {
+    throw new DiagnosticError('SHEET_ID_MISSING_OR_INVALID');
+  }
+
+  const range =
+    "'" +
+    String(env.SHEET_TAB || 'Website Card Data')
+      .trim()
+      .replace(/'/g, "''") +
+    "'!A1:N";
+
+  const endpoint =
+    'https://sheets.googleapis.com/v4/spreadsheets/' +
+    encodeURIComponent(sheetId) +
+    '/values/' +
+    encodeURIComponent(range);
+
+  let r;
+
+  try {
+    r = await google(endpoint, env);
+  } catch (e) {
+    if (e instanceof DiagnosticError) throw e;
+    throw new DiagnosticError('SHEETS_NETWORK_ERROR');
+  }
+
+  if (!r.ok) {
+    throw new DiagnosticError(
+      'SHEETS_REQUEST_REJECTED',
+      r.status
+    );
+  }
+
+  const d = await r.json();
+
+  if (!Array.isArray(d.values)) {
+    throw new DiagnosticError('SHEETS_VALUES_MISSING');
+  }
+
+  return d.values;
 }
 
-async function rows(env){
- const sheetId=String(env.SHEET_ID||'').trim();
+async function catalog(env, mode) {
+  const key = await digest([
+    env.SHEET_ID,
+    env.SHEET_TAB,
+    mode,
+    env.GOOGLE_SERVICE_ACCOUNT_JSON
+  ].join('|'));
 
- if(!/^[A-Za-z0-9_-]{15,150}$/.test(sheetId))
-  throw new DiagnosticError('SHEET_ID_MISSING_OR_INVALID');
+  if (
+    catalogCache?.key === key &&
+    catalogCache.until > Date.now()
+  ) {
+    return catalogCache;
+  }
 
- const range="'"+
-  String(env.SHEET_TAB||'Website Card Data')
-   .trim()
-   .replace(/'/g,"''")+
-  "'!A1:N";
+  const data = await rows(env);
 
- const endpoint=
-  'https://sheets.googleapis.com/v4/spreadsheets/'+
-  encodeURIComponent(sheetId)+
-  '/values/'+
-  encodeURIComponent(range);
+  let resources;
 
- let r;
+  try {
+    resources = parseCatalog(data, mode);
+  } catch {
+    throw new DiagnosticError('CATALOG_SCHEMA_MISMATCH');
+  }
 
- try{
-  r=await google(endpoint,env);
- }catch(e){
-  if(e instanceof DiagnosticError)throw e;
-  throw new DiagnosticError('SHEETS_NETWORK_ERROR');
- }
+  catalogCache = {
+    key,
+    resources,
+    allIds: new Set(
+      data.slice(1).map(r => String(r[0] || '').trim())
+    ),
+    until: Date.now() + 60000,
+    updatedAt: new Date().toISOString()
+  };
 
- if(!r.ok)
-  throw new DiagnosticError('SHEETS_REQUEST_REJECTED',r.status);
-
- const d=await r.json();
-
- if(!Array.isArray(d.values))
-  throw new DiagnosticError('SHEETS_VALUES_MISSING');
-
- return d.values;
-}
-
-async function catalog(env,mode){
- const key=await digest([
-  env.SHEET_ID,
-  env.SHEET_TAB,
-  mode,
-  env.GOOGLE_SERVICE_ACCOUNT_JSON
- ].join('|'));
-
- if(catalogCache?.key===key&&catalogCache.until>Date.now())
   return catalogCache;
-
- const data=await rows(env);
-
- let resources;
-
- try{
-  resources=parseCatalog(data,mode);
- }catch{
-  throw new DiagnosticError('CATALOG_SCHEMA_MISMATCH');
- }
-
- catalogCache={
-  key,
-  resources,
-  allIds:new Set(
-   data.slice(1).map(r=>String(r[0]||'').trim())
-  ),
-  until:Date.now()+60000,
-  updatedAt:new Date().toISOString()
- };
-
- return catalogCache;
 }
 
-const signinHtml=`
-<!doctype html>
+const signinHtml = `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TME private preview</title>
 <style>
-body{
- margin:0;
- display:grid;
- place-items:center;
- min-height:100vh;
- background:#faf6f1;
- font:15px Arial;
- color:#332927;
+body {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  background: #faf6f1;
+  font: 15px Arial;
+  color: #332927;
 }
-main{
- width:min(360px,85vw);
- background:white;
- border:1px solid #e9ded6;
- border-radius:14px;
- padding:28px;
+main {
+  width: min(360px, 85vw);
+  background: white;
+  border: 1px solid #e9ded6;
+  border-radius: 14px;
+  padding: 28px;
 }
-label,input,button{
- display:block;
- width:100%;
- box-sizing:border-box;
+label,input,button {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
 }
-input{
- padding:12px;
- margin:8px 0 12px;
- border:1px solid #ccbdb6;
- border-radius:7px;
+input {
+  padding: 12px;
+  margin: 8px 0 12px;
+  border: 1px solid #ccbdb6;
+  border-radius: 7px;
 }
-button{
- background:#d12b49;
- color:white;
- border:0;
- border-radius:7px;
- padding:12px;
- font-weight:bold;
+button {
+  background: #d12b49;
+  color: white;
+  border: 0;
+  border-radius: 7px;
+  padding: 12px;
+  font-weight: bold;
 }
 </style>
 <main>
- <h1>Virtual Library</h1>
- <p>Private team preview</p>
- <form method="post" action="/qa-login">
-  <label for="token">Preview access code</label>
-  <input id="token" name="token" type="password"
-   required autofocus autocomplete="current-password">
-  <button>Open preview</button>
- </form>
+  <h1>Virtual Library</h1>
+  <p>Private team preview</p>
+  <form method="post" action="/qa-login">
+    <label for="token">Preview access code</label>
+    <input id="token" name="token" type="password"
+      required autofocus autocomplete="current-password">
+    <button>Open preview</button>
+  </form>
 </main>
-</html>
-`;
+</html>`;
 
-const signin=(status=200)=>new Response(signinHtml,{
- status,
- headers:{
-  'Content-Type':'text/html; charset=utf-8',
-  'Cache-Control':'no-store',
-  'X-Content-Type-Options':'nosniff',
-  'Content-Security-Policy':
-   "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"
- }
-});
+const signin = (status = 200) =>
+  new Response(signinHtml, {
+    status,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy':
+        "default-src 'none'; style-src 'unsafe-inline'; " +
+        "form-action 'self'; frame-ancestors 'none'"
+    }
+  });
 
-async function auth(request,env){
- if(!env.PREVIEW_TOKEN)return false;
+async function auth(request, env) {
+  if (!env.PREVIEW_TOKEN) return false;
 
- const expected=await digest(
-  'tme-preview-v1:'+env.PREVIEW_TOKEN
- );
+  const expected = await digest(
+    'tme-preview-v1:' + env.PREVIEW_TOKEN
+  );
 
- return request.headers.get('Cookie')
-  ?.split(';')
-  .map(v=>v.trim())
-  .includes('tme_preview='+expected)===true;
+  return request.headers
+    .get('Cookie')
+    ?.split(';')
+    .map(v => v.trim())
+    .includes('tme_preview=' + expected) === true;
 }
 
-function headersFor(r,mode){
- const h=new Headers(r.headers);
+function headersFor(r, mode) {
+  const h = new Headers(r.headers);
 
- h.set('X-Content-Type-Options','nosniff');
- h.set('Referrer-Policy','no-referrer');
- h.set('X-Frame-Options','SAMEORIGIN');
+  h.set('X-Content-Type-Options', 'nosniff');
+  h.set('Referrer-Policy', 'no-referrer');
+  h.set('X-Frame-Options', 'SAMEORIGIN');
 
- if(mode==='preview')
-  h.set('Cache-Control','no-store');
-
- return new Response(r.body,{
-  status:r.status,
-  statusText:r.statusText,
-  headers:h
- });
-}
-
-async function pdf(request,env,mode,id){
- if(!driveId.test(id))
-  return json({error:'Unknown resource'},404);
-
- const {resources}=await catalog(env,mode);
-
- const file=resources.find(
-  r=>r.id===id&&r.fileType==='PDF'
- );
-
- if(!file)
-  return json({
-   error:'PDF not available in this catalog'
-  },404);
-
- const original=sourceUrl(file.url);
-
- const resourceKey=
-  original?.searchParams.get('resourcekey')||
-  original?.searchParams.get('resourceKey');
-
- const extra={};
-
- if(resourceKey&&/^[A-Za-z0-9_-]{1,200}$/.test(resourceKey))
-  extra['X-Goog-Drive-Resource-Keys']=id+'/'+resourceKey;
-
- const api=
-  'https://www.googleapis.com/drive/v3/files/'+
-  encodeURIComponent(id);
-
- const meta=await google(
-  api+'?supportsAllDrives=true&fields=id,mimeType,size,trashed,capabilities(canDownload),permissions(type,role)',
-  env,
-  extra
- );
-
- if(!meta.ok)
-  return json({
-   error:'The original PDF is not accessible. Ask your curriculum administrator to check sharing.'
-  },403);
-
- const m=await meta.json();
-
- if(
-  m.trashed||
-  m.mimeType!=='application/pdf'||
-  m.capabilities?.canDownload!==true||
-  !(m.permissions||[]).some(
-   p=>p.type==='anyone'&&
-   ['reader','commenter','writer'].includes(p.role)
-  )
- ){
-  return json({
-   error:'This PDF is not verified as openly downloadable. Open the original to check access.'
-  },403);
- }
-
- if(!Number.isFinite(+m.size)||+m.size<=0||+m.size>MAX_PDF)
-  return json({
-   error:'PDF exceeds the reader size limit or size is unknown.'
-  },413);
-
- const media=await google(
-  api+'?alt=media&supportsAllDrives=true',
-  env,
-  extra
- );
-
- if(
-  !media.ok||
-  !/^application\/pdf(?:;|$)/i.test(
-   media.headers.get('content-type')||''
-  )
- ){
-  return json({
-   error:'Original PDF could not be loaded.'
-  },502);
- }
-
- return new Response(media.body,{
-  headers:{
-   'Content-Type':'application/pdf',
-   'Cache-Control':'no-store',
-   'Content-Disposition':'inline',
-   'X-Content-Type-Options':'nosniff'
+  if (mode === 'preview') {
+    h.set('Cache-Control', 'no-store');
   }
- });
+
+  return new Response(r.body, {
+    status: r.status,
+    statusText: r.statusText,
+    headers: h
+  });
 }
 
-async function review(env){
- const {allIds}=await catalog(env,'preview');
+/* UPDATED PDF PERMISSION VERIFICATION */
 
- const url=
-  'https://docs.googleapis.com/v1/documents/'+
-  encodeURIComponent(env.MASTERFILE_ID)+
-  '?includeTabsContent=true';
+const publicDownloadPermission = p =>
+  p?.type === 'anyone' &&
+  !p.deleted &&
+  !p.view &&
+  ['reader', 'commenter', 'writer'].includes(p.role);
 
- const res=await google(url,env);
+async function publiclyShared(api, env, extra, permissions) {
+  if (
+    Array.isArray(permissions) &&
+    permissions.some(publicDownloadPermission)
+  ) {
+    return true;
+  }
 
- if(!res.ok)
-  throw Error('Masterfile unavailable');
+  let cursor = '';
+  const seen = new Set();
 
- const doc=await res.json();
+  do {
+    const params = new URLSearchParams({
+      supportsAllDrives: 'true',
+      pageSize: '100',
+      fields: 'nextPageToken,permissions(type,role,view,deleted)'
+    });
 
- const links=inventoryDocument(doc);
- const current=new Set(links.map(v=>v.id));
+    if (cursor) {
+      params.set('pageToken', cursor);
+    }
 
- return {
-  checkedAt:new Date().toISOString(),
-  newLinks:links.filter(x=>!allIds.has(x.id)),
-  missingFromDirectMasterfile:
-   [...allIds].filter(x=>!current.has(x)).length,
-  notice:'New links are review candidates, never automatically approved or public.'
- };
+    let res;
+
+    try {
+      res = await google(
+        api + '/permissions?' + params,
+        env,
+        extra
+      );
+    } catch (e) {
+      if (e instanceof DiagnosticError) throw e;
+      return null;
+    }
+
+    if (!res.ok) return null;
+
+    let data;
+
+    try {
+      data = await res.json();
+    } catch {
+      return null;
+    }
+
+    if (!Array.isArray(data.permissions)) {
+      return null;
+    }
+
+    if (data.permissions.some(publicDownloadPermission)) {
+      return true;
+    }
+
+    cursor = data.nextPageToken || '';
+
+    if (cursor && seen.has(cursor)) {
+      return null;
+    }
+
+    seen.add(cursor);
+
+  } while (cursor && seen.size < 20);
+
+  return cursor ? null : false;
+}
+
+async function pdf(request, env, mode, id) {
+  if (!driveId.test(id)) {
+    return json({ error: 'Unknown resource' }, 404);
+  }
+
+  const { resources } = await catalog(env, mode);
+
+  const file = resources.find(
+    r => r.id === id && r.fileType === 'PDF'
+  );
+
+  if (!file) {
+    return json({
+      error: 'PDF not available in this catalog'
+    }, 404);
+  }
+
+  const original = sourceUrl(file.url);
+
+  const resourceKey =
+    original?.searchParams.get('resourcekey') ||
+    original?.searchParams.get('resourceKey');
+
+  const extra = {};
+
+  if (
+    resourceKey &&
+    /^[A-Za-z0-9_-]{1,200}$/.test(resourceKey)
+  ) {
+    extra['X-Goog-Drive-Resource-Keys'] =
+      id + '/' + resourceKey;
+  }
+
+  const api =
+    'https://www.googleapis.com/drive/v3/files/' +
+    encodeURIComponent(id);
+
+  const meta = await google(
+    api +
+    '?supportsAllDrives=true' +
+    '&fields=id,mimeType,size,trashed,' +
+    'capabilities(canDownload),' +
+    'permissions(type,role,view,deleted)',
+    env,
+    extra
+  );
+
+  if (!meta.ok) {
+    return json({
+      error: 'The original PDF is not accessible. ' +
+        'Ask your curriculum administrator to check sharing.'
+    }, 403);
+  }
+
+  const m = await meta.json();
+
+  if (m.trashed || m.mimeType !== 'application/pdf') {
+    return json({
+      error: 'The original file is not an available PDF.'
+    }, 403);
+  }
+
+  if (m.capabilities?.canDownload !== true) {
+    return json({
+      error: 'Google Drive does not confirm download ' +
+        'permission for this PDF.'
+    }, 403);
+  }
+
+  const shared = await publiclyShared(
+    api,
+    env,
+    extra,
+    m.permissions
+  );
+
+  if (shared !== true) {
+    return json({
+      error: shared === null
+        ? 'Google Drive did not return enough sharing ' +
+          'information to verify this PDF.'
+        : 'This PDF does not have a verified ' +
+          'anyone-with-the-link permission.',
+      ...(mode === 'preview' ? {
+        diagnostic: shared === null
+          ? 'PDF_PERMISSION_CHECK_UNAVAILABLE'
+          : 'PDF_NOT_PUBLIC'
+      } : {})
+    }, 403);
+  }
+
+  if (
+    !Number.isFinite(+m.size) ||
+    +m.size <= 0 ||
+    +m.size > MAX_PDF
+  ) {
+    return json({
+      error: 'PDF exceeds the reader size limit or size is unknown.'
+    }, 413);
+  }
+
+  const media = await google(
+    api + '?alt=media&supportsAllDrives=true',
+    env,
+    extra
+  );
+
+  if (
+    !media.ok ||
+    !/^application\/pdf(?:;|$)/i.test(
+      media.headers.get('content-type') || ''
+    )
+  ) {
+    return json({
+      error: 'Original PDF could not be loaded.'
+    }, 502);
+  }
+
+  return new Response(media.body, {
+    headers: {
+      'Content-Type': 'application/pdf',
+      'Cache-Control': 'no-store',
+      'Content-Disposition': 'inline',
+      'X-Content-Type-Options': 'nosniff'
+    }
+  });
+}
+
+async function review(env) {
+  const { allIds } = await catalog(env, 'preview');
+
+  const url =
+    'https://docs.googleapis.com/v1/documents/' +
+    encodeURIComponent(env.MASTERFILE_ID) +
+    '?includeTabsContent=true';
+
+  const res = await google(url, env);
+
+  if (!res.ok) {
+    throw Error('Masterfile unavailable');
+  }
+
+  const doc = await res.json();
+  const links = inventoryDocument(doc);
+  const current = new Set(links.map(v => v.id));
+
+  return {
+    checkedAt: new Date().toISOString(),
+    newLinks: links.filter(x => !allIds.has(x.id)),
+    missingFromDirectMasterfile: [...allIds]
+      .filter(x => !current.has(x)).length,
+    notice:
+      'New links are review candidates, never automatically ' +
+      'approved or public.'
+  };
 }
 
 export default {
- async fetch(request,env){
+  async fetch(request, env) {
+    const u = new URL(request.url);
 
-  const u=new URL(request.url);
+    const mode =
+      env.RELEASE_MODE === 'production'
+        ? 'production'
+        : 'preview';
 
-  const mode=env.RELEASE_MODE==='production'
-   ?'production'
-   :'preview';
+    const path = u.pathname;
 
-  const path=u.pathname;
+    if (
+      path === '/qa-login' &&
+      mode === 'preview' &&
+      request.method === 'POST'
+    ) {
+      if (!env.PREVIEW_TOKEN) {
+        return json({
+          error: 'Preview is not configured'
+        }, 503);
+      }
 
-  if(
-   path==='/qa-login'&&
-   mode==='preview'&&
-   request.method==='POST'
-  ){
-   if(!env.PREVIEW_TOKEN)
-    return json({error:'Preview is not configured'},503);
+      const origin = request.headers.get('Origin');
 
-   const origin=request.headers.get('Origin');
+      if (origin && origin !== u.origin) {
+        return json({ error: 'Invalid origin' }, 403);
+      }
 
-   if(origin&&origin!==u.origin)
-    return json({error:'Invalid origin'},403);
+      if (
+        Number(request.headers.get('Content-Length') || 0) > 4096
+      ) {
+        return json({ error: 'Request too large' }, 413);
+      }
 
-   if(Number(request.headers.get('Content-Length')||0)>4096)
-    return json({error:'Request too large'},413);
+      let submitted = '';
 
-   let submitted='';
+      try {
+        submitted = String(
+          (await request.formData()).get('token') || ''
+        );
+      } catch {
+        return signin(400);
+      }
 
-   try{
-    submitted=String(
-     (await request.formData()).get('token')||''
+      if (
+        submitted.length > 1024 ||
+        await digest(submitted) !==
+          await digest(env.PREVIEW_TOKEN)
+      ) {
+        return signin(401);
+      }
+
+      return new Response(null, {
+        status: 303,
+        headers: {
+          Location: '/',
+          'Set-Cookie':
+            'tme_preview=' +
+            await digest(
+              'tme-preview-v1:' + env.PREVIEW_TOKEN
+            ) +
+            '; Path=/; Secure; HttpOnly; SameSite=Strict; ' +
+            'Max-Age=28800',
+          'Cache-Control': 'no-store'
+        }
+      });
+    }
+
+    if (
+      mode === 'preview' &&
+      !(await auth(request, env))
+    ) {
+      return path.startsWith('/api/')
+        ? json({
+            error: 'Private preview access required'
+          }, 401)
+        : signin();
+    }
+
+    if (path.startsWith('/api/')) {
+      if (request.method !== 'GET') {
+        return json({ error: 'Method not allowed' }, 405);
+      }
+
+      try {
+        if (path === '/api/health') {
+          return json({ status: 'ok', mode });
+        }
+
+        if (path === '/api/catalog') {
+          const result = await catalog(env, mode);
+
+          return json({
+            mode,
+            resources: result.resources,
+            count: result.resources.length,
+            updatedAt: result.updatedAt
+          });
+        }
+
+        if (path.startsWith('/api/pdf/')) {
+          return await pdf(
+            request,
+            env,
+            mode,
+            path.slice('/api/pdf/'.length)
+          );
+        }
+
+        if (
+          path === '/api/masterfile-review' &&
+          mode === 'preview'
+        ) {
+          const key = await digest([
+            env.MASTERFILE_ID,
+            env.SHEET_ID,
+            env.GOOGLE_SERVICE_ACCOUNT_JSON
+          ].join('|'));
+
+          if (
+            reviewCache?.key !== key ||
+            reviewCache.until < Date.now()
+          ) {
+            reviewCache = {
+              key,
+              until: Date.now() + 300000,
+              data: await review(env)
+            };
+          }
+
+          return json(reviewCache.data);
+        }
+
+        return json({ error: 'Not found' }, 404);
+
+      } catch (e) {
+        const stage =
+          e instanceof DiagnosticError
+            ? e.stage
+            : 'UNEXPECTED_BACKEND_ERROR';
+
+        const status =
+          e instanceof DiagnosticError
+            ? e.httpStatus
+            : undefined;
+
+        console.error(
+          'TME API request failed:',
+          stage,
+          status || ''
+        );
+
+        return json({
+          error: 'Resource service unavailable. ' +
+            'Check configuration and access.',
+          ...(mode === 'preview' ? {
+            diagnostic: stage,
+            ...(status ? { upstreamStatus: status } : {})
+          } : {})
+        }, 503);
+      }
+    }
+
+    return headersFor(
+      await env.ASSETS.fetch(request),
+      mode
     );
-   }catch{
-    return signin(400);
-   }
-
-   if(
-    submitted.length>1024||
-    await digest(submitted)!==await digest(env.PREVIEW_TOKEN)
-   ){
-    return signin(401);
-   }
-
-   return new Response(null,{
-    status:303,
-    headers:{
-     Location:'/',
-     'Set-Cookie':
-      'tme_preview='+
-      await digest('tme-preview-v1:'+env.PREVIEW_TOKEN)+
-      '; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=28800',
-     'Cache-Control':'no-store'
-    }
-   });
   }
-
-  if(mode==='preview'&&!(await auth(request,env))){
-   return path.startsWith('/api/')
-    ?json({error:'Private preview access required'},401)
-    :signin();
-  }
-
-  if(path.startsWith('/api/')){
-
-   if(request.method!=='GET')
-    return json({error:'Method not allowed'},405);
-
-   try{
-
-    if(path==='/api/health')
-     return json({status:'ok',mode});
-
-    if(path==='/api/catalog'){
-     const result=await catalog(env,mode);
-
-     return json({
-      mode,
-      resources:result.resources,
-      count:result.resources.length,
-      updatedAt:result.updatedAt
-     });
-    }
-
-    if(path.startsWith('/api/pdf/'))
-     return await pdf(
-      request,
-      env,
-      mode,
-      path.slice('/api/pdf/'.length)
-     );
-
-    if(path==='/api/masterfile-review'&&mode==='preview'){
-
-     const key=await digest([
-      env.MASTERFILE_ID,
-      env.SHEET_ID,
-      env.GOOGLE_SERVICE_ACCOUNT_JSON
-     ].join('|'));
-
-     if(
-      reviewCache?.key!==key||
-      reviewCache.until<Date.now()
-     ){
-      reviewCache={
-       key,
-       until:Date.now()+300000,
-       data:await review(env)
-      };
-     }
-
-     return json(reviewCache.data);
-    }
-
-    return json({error:'Not found'},404);
-
-   }catch(e){
-
-    const stage=e instanceof DiagnosticError
-     ?e.stage
-     :'UNEXPECTED_BACKEND_ERROR';
-
-    const status=e instanceof DiagnosticError
-     ?e.httpStatus
-     :undefined;
-
-    console.error(
-     'TME API request failed:',
-     stage,
-     status||''
-    );
-
-    return json({
-     error:'Resource service unavailable. Check configuration and access.',
-     ...(mode==='preview'?{
-      diagnostic:stage,
-      ...(status?{upstreamStatus:status}:{})
-     }:{})
-    },503);
-   }
-  }
-
-  return headersFor(
-   await env.ASSETS.fetch(request),
-   mode
-  );
- }
 };
