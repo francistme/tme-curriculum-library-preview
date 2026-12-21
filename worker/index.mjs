@@ -291,7 +291,7 @@ function headersFor(r,mode){
  h.set('Referrer-Policy','no-referrer');
  h.set('X-Frame-Options','SAMEORIGIN');
 
- if(mode==='preview')h.set('Cache-Control','no-store');
+ if(mode!=='production')h.set('Cache-Control','no-store');
 
  return new Response(r.body,{
   status:r.status,
@@ -714,9 +714,15 @@ export default {
 
   const u=new URL(request.url);
 
+  // Password-free QA applies only to the named staging hostname.
+  const publicQA=env.RELEASE_MODE==='public-qa'&&
+   u.hostname==='phase-6-staging-tme-curriculum-library-preview.tutor-guide.workers.dev';
+
   const mode=env.RELEASE_MODE==='production'
    ?'production'
-   :'preview';
+   :publicQA
+    ?'public-qa'
+    :'preview';
 
   const path=u.pathname;
 
