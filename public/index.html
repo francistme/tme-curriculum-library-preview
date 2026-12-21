@@ -365,6 +365,7 @@ async function refreshCatalog(){
  finally{catalogLoading=false;if(!$('browse').hidden)render()}
 }
 let studioLoaded=false,activeWorkspace=null,selectionTimer=null,currentReaderId=null;
+function flushStudio(){try{$('studioFrame').contentWindow.studioFlush?.()}catch{}}
 function flushReader(){try{$('readerFrame').contentWindow.readerFlush?.()}catch{}}
 function routeWorkspace(){
  if(selectionTimer!==null){clearTimeout(selectionTimer);selectionTimer=null}
@@ -372,6 +373,7 @@ function routeWorkspace(){
  const choice=location.hash.slice(1),isReader=choice.startsWith('reader/');
  let readerId=null;try{if(isReader)readerId=decodeURIComponent(choice.slice(7))}catch{}
  const destination=choice==='library'?'libraryView':choice==='studio'?'studioView':readerId?'readerView':'launcher';
+ if(activeWorkspace==='studioView'&&destination!=='studioView')flushStudio();
  if(activeWorkspace==='readerView'&&(destination!=='readerView'||readerId!==currentReaderId))flushReader();
  for(const id of ['launcher','libraryView','studioView','readerView']){$(id).hidden=id!==destination;$(id).classList.remove('workspace-entering')}
  if(destination==='libraryView'){
@@ -400,7 +402,7 @@ for(const k of ['grade','subject','category','language','version'])$(k).onchange
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.subject)browse({subject:b.dataset.subject,language:$('homeLanguage').value});if(b.dataset.category){browse({category:b.dataset.category,language:$('browse').hidden?$('homeLanguage').value:criteria.language});if(b.classList.contains('side-shortcut')&&window.matchMedia('(max-width:600px)').matches)$('sideAssessments').open=false}if(b.dataset.index!==undefined){const n=Number(b.dataset.index),r=items[n];if(!r)return;openKey=openKey===r.key?null:r.key;render();document.querySelector('[data-index="'+n+'"]')?.focus()}if(b.dataset.open){const [n,j]=b.dataset.open.split(':').map(Number),v=items[n]?.variants[j];if(v)openResource(v)}if(b.id==='prev'||b.id==='next'){page+=b.id==='next'?1:-1;openKey=null;render();window.scrollTo(0,0)}});
 if(window.matchMedia('(max-width:600px)').matches)$('sideAssessments').open=false;
 window.addEventListener('hashchange',routeWorkspace);
-window.addEventListener('pagehide',()=>{if(activeWorkspace==='readerView')flushReader()});
+window.addEventListener('pagehide',()=>{if(activeWorkspace==='readerView')flushReader();if(activeWorkspace==='studioView')flushStudio()});
 setInterval(()=>{if(document.visibilityState==='visible'&&activeWorkspace==='libraryView')refreshCatalog()},300000);
 updateOptions();routeWorkspace();
 </script></body></html>
