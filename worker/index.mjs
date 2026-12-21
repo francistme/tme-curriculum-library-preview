@@ -850,7 +850,7 @@ export default {
 
     return json({
      error:'Resource service unavailable. Check configuration and access.',
-     ...(mode==='preview'?{
+     ...(mode!=='production'?{
       diagnostic:stage,
       ...(status?{upstreamStatus:status}:{})
      }:{})
