@@ -1,7 +1,6 @@
 name = "tme-curriculum-library-preview"
 main = "worker/index.mjs"
 compatibility_date = "2026-12-01"
-compatibility_flags = ["fetch_redirect_error"]
 workers_dev = true
 
 [assets]
@@ -15,13 +14,4 @@ RELEASE_MODE = "preview"
 
 [previews.vars]
 SHEET_TAB = "Website Card Data"
-RELEASE_MODE = "preview"
-
-[previews.observability]
-enabled = true
-head_sampling_rate = 1
-
-[previews.observability.logs]
-enabled = true
-invocation_logs = true
-persist = true
+RELEASE_MODE = "public-qa"
