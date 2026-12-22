@@ -99,6 +99,71 @@
 
 @media (min-width:761px) and (min-height:450px){.presenting .ribbon-layout .toolbar{flex-wrap:wrap;overflow:visible;max-height:none;gap:5px 7px}.presenting .toolbar .grow{flex:1 0 0}.present-exit-slot{align-items:flex-start;padding-top:9px}}
 @media (max-width:760px){.presenting .ribbon-layout .toolbar{max-height:65px}.item.timer .timer-custom{flex-wrap:wrap}.item.timer .timer-custom label{white-space:normal}}
+
+/* Compact touch workspace: the canvas, not the header, gets the height. */
+@media (max-width:760px), (pointer:coarse) and (max-height:540px) {
+ body:not(.presenting) .sitebar{display:none}
+ .app,.presenting .app{height:100dvh;min-height:0;display:block}
+ .sidebar{display:none}
+ .app.show-sidebar .sidebar{display:block;position:fixed;top:0;bottom:0;left:0;z-index:70;width:min(85vw,290px);box-shadow:10px 0 30px #0002}
+ .main,.presenting .main{height:100dvh;min-height:0;padding:3px;gap:3px}
+ .mobile-tools{display:inline-block}
+ .topbar{flex:0 0 auto;min-height:0;padding:5px 6px;gap:4px;border-radius:8px}
+ .topbar .actions{gap:4px;flex:1;flex-wrap:nowrap}
+ .topbar .btn{white-space:nowrap;font-size:11px;padding:7px 8px;min-height:34px}
+ .topbar #present{margin-left:auto}
+ .topbar .status{margin:0;font-size:10px}
+ .studio{border-radius:8px;min-height:0}
+ .studio-heading{padding:3px 6px;min-height:0;flex:0 0 auto}
+ .studio-heading>div:first-child{display:none}
+ .studio-heading .actions{margin-left:auto;gap:4px}
+ .studio-heading .btn{padding:5px 8px;min-height:30px;font-size:11px}
+ .ribbon-layout .toolbar,.presenting .ribbon-layout .toolbar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:4px 6px;max-height:43px;gap:3px;scrollbar-width:none}
+ .ribbon-layout .toolbar>*{flex-shrink:0;white-space:nowrap}
+ .ribbon-layout .toolbar::-webkit-scrollbar{display:none}
+ .toolbar .grow{flex:1 0 0}
+ .tool{padding:7px 8px;min-height:32px}
+ .present-exit-slot{padding:3px 6px}
+ .item{max-width:none}
+}
+@media(max-width:360px){.topbar .btn{padding:6px 5px;font-size:10px}}
+
+.board-viewport{flex:1 1 0;min-height:0;min-width:0;overflow:auto;position:relative;overscroll-behavior:contain;touch-action:none;background:#edf1f2;scrollbar-width:none}.board-viewport::-webkit-scrollbar{display:none}
+.board-stage{position:relative;width:100%;height:100%;overflow:hidden}
+.board-stage .board{position:absolute;inset:0 auto auto 0;width:100%;height:100%;min-height:0;transform-origin:0 0}
+.mobile-zoom{display:none;gap:3px;align-items:center;white-space:nowrap}
+@media (max-width:760px), (pointer:coarse) and (max-height:540px) {
+ .topbar>div:first-child{display:none}
+ .topbar:has(.status-warning)>div:first-child{display:block;flex-basis:100%}
+ .topbar:has(.status-warning) b{display:none}
+ .topbar{flex-wrap:wrap}
+ .studio-heading .actions{margin-left:0}.studio-heading .mobile-zoom{display:flex;margin-left:auto}
+ .studio-heading .actions{gap:4px}.studio-heading .btn{font-size:11px}
+ .presenting .studio-heading{display:none}
+}
+
+
+/* Collapsible annotation ribbon; the exit button remains independent. */
+.ribbon-layout .ribbon-toggle{display:none;flex:0 0 auto;align-self:center;margin:4px 5px;font-size:11px;padding:8px;min-height:36px;white-space:nowrap}
+.ribbon-layout.collapsed .toolbar{display:none}
+.ribbon-layout.collapsed{justify-content:flex-end}
+.presenting .ribbon-layout .ribbon-toggle,.ribbon-layout.collapsed .ribbon-toggle{display:inline-flex;align-items:center}
+@media (max-width:760px), (pointer:coarse) and (max-height:540px){
+ .ribbon-layout .ribbon-toggle{display:inline-flex;align-items:center}
+ .ribbon-layout .tool{min-height:40px;padding:8px 10px}
+ .ribbon-layout .toolbar,.presenting .ribbon-layout .toolbar{max-height:50px}
+ .topbar .btn{min-height:40px}
+ .topbar .actions{overflow-x:auto;scrollbar-width:none}
+ .topbar .actions::-webkit-scrollbar{display:none}
+ .topbar .actions .btn,.topbar .actions .export-wrap{flex-shrink:0}
+ .topbar .actions:has(.export-menu:not([hidden])){overflow:visible}
+ .studio-heading .btn{min-height:36px}
+}
+@media (pointer:coarse) and (max-height:420px){
+ .main,.presenting .main{padding:2px;gap:2px}
+ .topbar{padding:2px 4px}
+ .studio-heading{padding:2px 4px}
+}
 </style>
 </head>
 <body>
@@ -114,7 +179,7 @@
 <button class="side-btn" id="spotlightToggle" aria-pressed="false"><span class="glyph">◉</span>Spotlight</button>
 <div class="sidebar-note">Use <b>Select</b> to move and edit photos, notes, and text. Choose <b>Pen</b>, <b>Highlight</b>, or <b>Eraser</b> to annotate right over any item. Use <b>Layers</b> to arrange objects.</div></aside>
 <main class="main"><div class="topbar"><div><b>Untitled Workspace</b><span class="status" id="saveStatus">Ready to create</span></div><div class="actions"><button class="btn mobile-tools" id="mobileTools">Tools</button><button class="btn" id="import">Open</button><button class="btn" id="save">Save</button><div class="export-wrap"><button class="btn" id="download" aria-expanded="false">Export ▾</button><div class="export-menu" id="exportMenu" hidden><button id="exportJson">Editable workspace (.json)</button><button id="exportPng">Canvas image (.png)</button><button id="exportPdf">Print / Save as PDF</button></div></div><button class="btn red" id="present">Present</button><input type="file" id="importFile" accept=".json" hidden><input type="file" id="photoFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div></div>
-<section class="studio"><div class="studio-heading"><div><strong>Teaching Canvas</strong><small>Your work remains on the same canvas as you switch tools.</small></div><div class="actions"><button class="btn" id="grid">Show Grid</button><button class="btn danger" id="clearWorkspace">Clear Workspace</button></div></div>
+<section class="studio"><div class="studio-heading"><div><strong>Teaching Canvas</strong><small>Your work remains on the same canvas as you switch tools.</small></div><div class="actions"><button class="btn" id="grid">Show Grid</button><button class="btn danger" id="clearWorkspace">Clear Workspace</button></div><div class="mobile-zoom"><button class="btn" id="studioZoomOut" aria-label="Zoom out">−</button><button class="btn" id="studioZoomReset" aria-label="Reset whiteboard zoom">100%</button><button class="btn" id="studioZoomIn" aria-label="Zoom in">+</button></div></div>
 <div class="ribbon-layout"><div class="toolbar" role="toolbar" aria-label="Whiteboard and spotlight controls"><button class="tool active" data-tool="select">↖ Select</button><button class="tool" data-tool="pen">✎ Pen</button><button class="tool" data-tool="highlighter">▰ Highlight</button><button class="tool" data-tool="eraser">⌫ Eraser</button><button class="tool" data-tool="spotlight">◉ Spotlight</button>
 <div class="presentation-tools" role="group" aria-label="Teaching panels">
 <button class="tool" id="presentNote" aria-pressed="false" title="Show or hide sticky notes">▤ Sticky Note</button>
@@ -123,8 +188,8 @@
 <button class="tool" id="presentPhoto" title="Upload a photo">▧ Photo</button>
 </div><span class="sep"></span>
 <button class="swatch active" data-color="#d52c43" style="background:#d52c43" aria-label="Red"></button><button class="swatch" data-color="#172633" style="background:#172633" aria-label="Navy"></button><button class="swatch" data-color="#008e91" style="background:#008e91" aria-label="Teal"></button><button class="swatch" data-color="#f3b733" style="background:#f3b733" aria-label="Yellow"></button><span class="sep"></span>
-<label class="sliders" id="brushLabel">Size <input id="brush" type="range" min="2" max="24" value="5"></label><label class="sliders" id="spotLabel" hidden>Spotlight <input id="spotSize" type="range" min="70" max="320" value="165"></label><span class="grow"></span><button class="tool" id="undo">↶ Undo</button><button class="tool" id="redo">↷ Redo</button><button class="tool" id="eraseAll">Erase All</button></div><div id="presentExitSlot" class="present-exit-slot" hidden><button type="button" id="exitPresent" class="btn red" aria-label="Exit presentation"><span class="exit-full">Exit Presentation</span><span class="exit-short" aria-hidden="true">Exit</span></button></div></div>
-<div class="board" id="board"><canvas id="ink" aria-label="Annotation layer above the entire whiteboard including photos and teaching objects"></canvas><div id="objects"></div><div id="spotlight" hidden></div></section></main></div>
+<label class="sliders" id="brushLabel">Size <input id="brush" type="range" min="2" max="24" value="5"></label><label class="sliders" id="spotLabel" hidden>Spotlight <input id="spotSize" type="range" min="70" max="320" value="165"></label><span class="grow"></span><button class="tool" id="undo">↶ Undo</button><button class="tool" id="redo">↷ Redo</button><button class="tool" id="eraseAll">Erase All</button></div><div id="presentExitSlot" class="present-exit-slot" hidden><button type="button" id="exitPresent" class="btn red" aria-label="Exit presentation"><span class="exit-full">Exit Presentation</span><span class="exit-short" aria-hidden="true">Exit</span></button></div><button class="btn ribbon-toggle" id="toggleRibbon" aria-expanded="true" aria-label="Hide annotation toolbar">Hide tools</button></div>
+<div class="board-viewport" id="boardViewport"><div class="board-stage" id="boardStage"><div class="board" id="board"><canvas id="ink" aria-label="Annotation layer above the entire whiteboard including photos and teaching objects"></canvas><div id="objects"></div><div id="spotlight" hidden></div></div></div></div></section></main></div>
 <div class="toast" id="toast" hidden role="status"></div><div class="export-print" id="printPage"></div>
 <div class="modal" id="confirm" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle"><h2 id="confirmTitle">Are you sure?</h2><p id="confirmMessage"></p><div class="dialog-actions"><button class="btn" id="cancelConfirm">Cancel</button><button class="btn red" id="acceptConfirm">Confirm</button></div></div></div>
 <div class="modal" id="notice" hidden><div class="dialog" role="dialog" aria-modal="true"><h2>A quick note about saving</h2><p>Work is saved in this browser on this device, not in an online account.</p><ul><li>It won't automatically appear on another device.</li><li>Clearing browser data can remove saved work.</li><li>Download a workspace for an editable backup. Uploaded images increase storage needs.</li></ul><div class="dialog-actions"><button class="btn red" id="ack">I understand</button></div></div></div>
@@ -133,10 +198,12 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const board=$('board'), ink=$('ink'), ctx=ink.getContext('2d'), layer=$('objects');
+let studioScale=1;
 const STORAGE='tme-studio-five-tools-v2', BACKUP='tme-studio-backup-v4', ACK='tme-studio-saving-notice-v1';
 let tool='select', color='#d52c43', brush=5, spotRadius=165, spotX=0, spotY=0;
 let objects=[],strokes=[],nextId=1,nextZ=10,grid=false,presenting=false,selectedId=null,drawing=null;
 let undo=[],redo=[],restoring=false,saveTimer=0,toastTimer=0,confirmCallback=null,saveVersion=0;
+let unsaved=false,editRevision=0;
 let lastHistoryKind='',lastHistoryAt=0;
 const timerRenderers=new Map();
 const clone=x=>structuredClone(x);
@@ -157,17 +224,17 @@ function checkpoint(kind='action'){
  updateUndoButtons();
 }
 function updateUndoButtons(){$('undo').disabled=!undo.length;$('redo').disabled=!redo.length}
-function changed(){if(restoring)return;$('saveStatus').textContent='Saving changes…';clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,500)}
+function changed(){if(restoring)return;unsaved=true;editRevision++;$('saveStatus').textContent='Saving changes…';clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,500)}
 // IndexedDB holds the full workspace including images; localStorage is an independent fallback.
 const dbPromise=new Promise(resolve=>{try{const req=indexedDB.open('TME Teaching Studio',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('workspaces'))req.result.createObjectStore('workspaces')};req.onsuccess=()=>resolve(req.result);req.onerror=()=>resolve(null)}catch{resolve(null)}});
 async function idbPut(data){const db=await dbPromise;if(!db)throw Error('IndexedDB unavailable');await new Promise((resolve,reject)=>{const tx=db.transaction('workspaces','readwrite');tx.objectStore('workspaces').put(data,'latest');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
 async function idbGet(){const db=await dbPromise;if(!db)return null;return await new Promise(resolve=>{const tx=db.transaction('workspaces','readonly'),req=tx.objectStore('workspaces').get('latest');req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>resolve(null)})}
 function newestSnapshot(a,b){if(!a)return b;if(!b)return a;return Number(b.savedAt||0)>Number(a.savedAt||0)?b:a}
 function localSnapshot(key){try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):null}catch{return null}}
-async function saveNow(){clearTimeout(saveTimer);const version=++saveVersion;const data={...current(),savedAt:Date.now()};let ok=false;
- try{localStorage.setItem(STORAGE,JSON.stringify(data));ok=true}catch(e){console.warn('Studio localStorage quota or access error',e)}
- try{await idbPut(data);ok=true}catch(e){console.warn('Studio IndexedDB save unavailable',e)}
- if(version!==saveVersion)return;
+async function saveNow(){clearTimeout(saveTimer);const version=++saveVersion,revision=editRevision;const data={...current(),savedAt:Date.now()};let ok=false;
+ try{localStorage.setItem(STORAGE,JSON.stringify(data));ok=true;if(revision===editRevision)unsaved=false}catch(e){console.warn('Studio localStorage quota or access error',e)}
+ try{await idbPut(data);ok=true;if(revision===editRevision)unsaved=false}catch(e){console.warn('Studio IndexedDB save unavailable',e)}
+ if(revision!==editRevision||version!==saveVersion)return;
  $('saveStatus').textContent=ok?'Saved on this device':'Storage full — download a backup';
  $('saveStatus').classList.toggle('status-warning',!ok);
  if(!ok)toast('Storage full. Export an editable backup now.');
@@ -184,20 +251,22 @@ function where(e){const r=ink.getBoundingClientRect();return [(e.clientX-r.left)
 function attachPoint(p, photo){return [(p[0]*board.clientWidth-photo.x)/photo.width,(p[1]*board.clientHeight-photo.y)/photo.height]}
 function absolutePoint(p,photo){return [(photo.x+p[0]*photo.width)/board.clientWidth,(photo.y+p[1]*photo.height)/board.clientHeight]}
 function drawingPoints(s){const photo=s.photoId&&objectById(s.photoId);return photo&&s.relPoints ? s.relPoints.map(p=>absolutePoint(p,photo)):s.points}
-function resizeInk(){const r=board.getBoundingClientRect(),d=window.devicePixelRatio||1;ink.width=Math.max(1,Math.round(r.width*d));ink.height=Math.max(1,Math.round(r.height*d));ctx.setTransform(d,0,0,d,0,0);paint()}
+function resizeInk(){const d=window.devicePixelRatio||1;ink.width=Math.max(1,Math.round(board.clientWidth*d));ink.height=Math.max(1,Math.round(board.clientHeight*d));ctx.setTransform(d,0,0,d,0,0);paint()}
 function paintStroke(s){const pts=drawingPoints(s);if(!pts||!pts.length)return;const w=board.clientWidth,h=board.clientHeight;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=s.color;ctx.lineWidth=s.width*(s.photoId&&objectById(s.photoId)? Math.max(.25, objectById(s.photoId).width/Math.max(1,s.originalPhotoWidth||objectById(s.photoId).width)):1);ctx.globalAlpha=s.tool==='highlighter'?.34:1;ctx.globalCompositeOperation=s.tool==='eraser'?'destination-out':'source-over';ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0]*w,p[1]*h):ctx.moveTo(p[0]*w,p[1]*h));if(pts.length===1){const p=pts[0];ctx.lineTo(p[0]*w+.25,p[1]*h+.25)}ctx.stroke();ctx.restore()}
 function paint(){ctx.clearRect(0,0,ink.width,ink.height);strokes.forEach(paintStroke);if(drawing)paintStroke(drawing)}
-ink.onpointerdown=e=>{if(!drawingTool()||(e.pointerType==='mouse'&&e.button!==0))return;checkpoint();drawing={tool,color,width:tool==='eraser'?brush*4:tool==='highlighter'?brush*3:brush,points:[where(e)]};ink.setPointerCapture(e.pointerId);paint()};
-ink.onpointermove=e=>{if(!drawing)return;drawing.points.push(where(e));paint()};
-function endStroke(){if(!drawing)return;strokes.push(drawing);drawing=null;paint();changed()}
-ink.onpointerup=endStroke;ink.onpointercancel=endStroke;
+let inkPointer=null,inkIsTouch=false;
+ink.onpointerdown=e=>{if(!drawingTool()||drawing||(e.pointerType==='mouse'&&e.button!==0))return;inkPointer=e.pointerId;inkIsTouch=e.pointerType==='touch';if(!inkIsTouch)checkpoint();drawing={tool,color,width:tool==='eraser'?brush*4:tool==='highlighter'?brush*3:brush,points:[where(e)]};ink.setPointerCapture(e.pointerId);paint()};
+ink.onpointermove=e=>{if(!drawing||e.pointerId!==inkPointer)return;drawing.points.push(where(e));paint()};
+function cancelTouchStroke(){if(!drawing||!inkIsTouch)return;drawing=null;inkPointer=null;inkIsTouch=false;paint()}
+function endStroke(e){if(!drawing||(e&&e.pointerId!==inkPointer))return;if(inkIsTouch)checkpoint();strokes.push(drawing);drawing=null;inkPointer=null;inkIsTouch=false;paint();changed()}
+ink.onpointerup=endStroke;ink.onpointercancel=e=>{if(e.pointerId!==inkPointer)return;if(inkIsTouch)cancelTouchStroke();else endStroke(e)};
 function restore(state){lastHistoryKind='';restoring=true;for(const fn of timerRenderers.values()){}timerRenderers.clear();layer.replaceChildren();objects=clone(state.objects||[]);strokes=clone(state.strokes||[]);grid=!!state.grid;board.classList.toggle('grid',grid);$('grid').textContent=grid?'Hide Grid':'Show Grid';selectedId=null;nextZ=Math.max(10,...objects.map(o=>Number(o.z)||0));objects.forEach(renderObject);syncSidebar();paint();restoring=false;changed()}
 function undoAction(){if(!undo.length)return;lastHistoryKind='';redo.push(current());restore(undo.pop());updateUndoButtons()}
 function redoAction(){if(!redo.length)return;lastHistoryKind='';undo.push(current());restore(redo.pop());updateUndoButtons()}
 $('undo').onclick=undoAction;$('redo').onclick=redoAction;
 $('eraseAll').onclick=()=>{if(!strokes.length)return toast('Whiteboard is already empty');ask('Erase drawings?','All whiteboard ink will be removed. Your other items remain, and Undo can restore the ink.',()=>{checkpoint();strokes=[];paint();changed()})};
 function spotAt(x,y){spotX=x;spotY=y;const r=spotRadius;$('spotlight').style.background=`radial-gradient(circle ${r}px at ${x}px ${y}px, transparent 0px,transparent ${Math.max(0,r-8)}px,rgba(17,28,39,.78) ${r}px)`}
-board.onpointermove=e=>{if(tool==='spotlight'){const r=board.getBoundingClientRect();spotAt(e.clientX-r.left,e.clientY-r.top)}};
+board.onpointermove=e=>{if(tool==='spotlight'){const r=board.getBoundingClientRect();spotAt((e.clientX-r.left)/studioScale,(e.clientY-r.top)/studioScale)}};
 $('spotSize').oninput=e=>{spotRadius=+e.target.value;spotAt(spotX||board.clientWidth/2,spotY||board.clientHeight/2)};
 function selectTool(name){tool=name;document.querySelectorAll('[data-tool]').forEach(b=>{const yes=b.dataset.tool===name;b.classList.toggle('active',yes);b.classList.toggle('spot',yes&&name==='spotlight')});ink.style.pointerEvents=drawingTool()?'auto':'none';$('spotlight').hidden=name!=='spotlight';$('brushLabel').hidden=!drawingTool();$('spotLabel').hidden=name!=='spotlight';$('whiteboardToggle').classList.toggle('active',name!=='spotlight');$('whiteboardToggle').setAttribute('aria-pressed',String(name!=='spotlight'));$('spotlightToggle').classList.toggle('spot-active',name==='spotlight');$('spotlightToggle').setAttribute('aria-pressed',String(name==='spotlight'));if(name==='spotlight')spotAt(board.clientWidth/2,board.clientHeight/2)}
 function toggleSpotlight(){selectTool(tool==='spotlight'?'select':'spotlight')}
@@ -300,10 +369,10 @@ layerButton.onclick=e=>{e.stopPropagation();const willOpen=menu.hidden;document.
 const body=document.createElement('div');body.className='item-body';if(o.type==='timer')makeTimer(o,body);else if(o.type==='photo'){const img=document.createElement('img');img.src=o.src;img.alt='Tutor uploaded photo';img.className='photo-image';img.draggable=false;body.append(img)}else{const t=document.createElement('textarea');t.placeholder=o.type==='note'?'Write a quick teaching prompt…':'Click to type…';t.value=o.value||'';t.addEventListener('focus',()=>setSelected(el));t.oninput=()=>{checkpoint('typing:'+o.id);o.value=t.value;changed()};body.append(t)}
 el.append(head,body);const grip=document.createElement('div');grip.className='resize-grip';grip.title='Drag to resize';el.append(grip);layer.append(el);el.onpointerdown=()=>setSelected(el);
 let drag=null;function dragStart(e){if(e.target.closest('button,.layer-menu')||(e.pointerType==='mouse'&&e.button!==0))return;setSelected(el);drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,x:o.x,y:o.y};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault()}
-function dragMove(e){if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;o.x=Math.max(0,Math.min(board.clientWidth-55,drag.x+dx));o.y=Math.max(0,Math.min(board.clientHeight-35,drag.y+dy));el.style.left=o.x+'px';el.style.top=o.y+'px';paint()}
+function dragMove(e){if(!drag||drag.id!==e.pointerId)return;const dx=(e.clientX-drag.startX)/studioScale,dy=(e.clientY-drag.startY)/studioScale;o.x=Math.max(0,Math.min(board.clientWidth-55,drag.x+dx));o.y=Math.max(0,Math.min(board.clientHeight-35,drag.y+dy));el.style.left=o.x+'px';el.style.top=o.y+'px';paint()}
 function dragEnd(){if(!drag)return;const moved=Math.abs(o.x-drag.x)+Math.abs(o.y-drag.y)>1;const old=drag;drag=null;if(moved){const after=current();o.x=old.x;o.y=old.y;checkpoint();o.x=after.objects.find(item=>item.id===o.id).x;o.y=after.objects.find(item=>item.id===o.id).y;el.style.left=o.x+'px';el.style.top=o.y+'px';changed();paint()}}
 for(const surface of (o.type==='photo'?[head,body]:[head])){surface.addEventListener('pointerdown',dragStart);surface.addEventListener('pointermove',dragMove);surface.addEventListener('pointerup',dragEnd);surface.addEventListener('pointercancel',dragEnd)}
-let resizing=null;grip.onpointerdown=e=>{e.stopPropagation();e.preventDefault();setSelected(el);checkpoint();resizing={id:e.pointerId,x:e.clientX,y:e.clientY,w:o.width,h:o.height};grip.setPointerCapture(e.pointerId)};grip.onpointermove=e=>{if(!resizing||resizing.id!==e.pointerId)return;o.width=Math.max(o.type==='text'?120:190,resizing.w+e.clientX-resizing.x);o.height=Math.max(o.type==='text'?45:140,resizing.h+e.clientY-resizing.y);el.style.width=o.width+'px';el.style.height=o.height+'px';paint()};grip.onpointerup=()=>{if(resizing){resizing=null;changed()}};grip.onpointercancel=()=>{resizing=null};
+let resizing=null;grip.onpointerdown=e=>{e.stopPropagation();e.preventDefault();setSelected(el);checkpoint();resizing={id:e.pointerId,x:e.clientX,y:e.clientY,w:o.width,h:o.height};grip.setPointerCapture(e.pointerId)};grip.onpointermove=e=>{if(!resizing||resizing.id!==e.pointerId)return;o.width=Math.max(o.type==='text'?120:190,resizing.w+(e.clientX-resizing.x)/studioScale);o.height=Math.max(o.type==='text'?45:140,resizing.h+(e.clientY-resizing.y)/studioScale);el.style.width=o.width+'px';el.style.height=o.height+'px';paint()};grip.onpointerup=()=>{if(resizing){resizing=null;changed()}};grip.onpointercancel=()=>{resizing=null};
 return el}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.layer-button,.layer-menu'))document.querySelectorAll('.layer-menu').forEach(m=>{m.hidden=true})});
 board.addEventListener('pointerdown',e=>{if(e.target===board||e.target===ink||e.target===layer){setSelected(null);if(document.activeElement instanceof HTMLElement)document.activeElement.blur()}});
@@ -334,13 +403,111 @@ function closeExport(){$('exportMenu').hidden=true;$('download').setAttribute('a
 $('exportJson').onclick=()=>{closeExport();exportJson()};$('exportPng').onclick=()=>{closeExport();exportPng()};$('exportPdf').onclick=()=>{closeExport();exportPdf()};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.export-wrap'))closeExport()});
 $('save').onclick=()=>{saveNow().then(()=>toast('Workspace save attempted'))};
-function present(on){presenting=on;document.body.classList.toggle('presenting',on);$('presentExitSlot').hidden=!on;requestAnimationFrame(resizeInk)}
+let wakeLock=null,wakePending=false,workspaceActive=true;
+async function syncWakeLock(){
+ const desired=()=>presenting&&workspaceActive&&document.visibilityState==='visible';
+ if(!desired()){const old=wakeLock;wakeLock=null;if(old)try{await old.release()}catch{}return}
+ if(wakeLock||wakePending||!navigator.wakeLock)return;
+ wakePending=true;
+ try{const lock=await navigator.wakeLock.request('screen');if(!desired()){await lock.release();return}wakeLock=lock;lock.addEventListener('release',()=>{if(wakeLock===lock)wakeLock=null})}catch{}finally{wakePending=false}
+}
+window.setWorkspaceActive=active=>{workspaceActive=!!active;syncWakeLock()};
+function toggleRibbon(force){const ribbon=$('toggleRibbon').parentElement,hide=typeof force==='boolean'?force:!ribbon.classList.contains('collapsed');ribbon.classList.toggle('collapsed',hide);$('toggleRibbon').textContent=hide?'Show tools':'Hide tools';$('toggleRibbon').setAttribute('aria-label',hide?'Show annotation toolbar':'Hide annotation toolbar');$('toggleRibbon').setAttribute('aria-expanded',String(!hide));}
+$('toggleRibbon').onclick=()=>toggleRibbon();
+function prepareLeave(){if(drawing)endStroke();if(objects.some(o=>o.type==='timer'&&o.timer?.running)){unsaved=true;editRevision++}if(unsaved)saveNow();return !unsaved}
+window.addEventListener('beforeunload',e=>{if(!prepareLeave()){e.preventDefault();e.returnValue=''}});
+window.addEventListener('pagehide',()=>{prepareLeave();workspaceActive=false;syncWakeLock()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&unsaved)saveNow();syncWakeLock()});
+window.addEventListener('pageshow',()=>{workspaceActive=true;syncWakeLock()});
+function present(on){presenting=on;document.body.classList.toggle('presenting',on);$('presentExitSlot').hidden=!on;syncWakeLock();requestAnimationFrame(resizeInk)}
 $('present').onclick=()=>present(true);$('exitPresent').onclick=()=>present(false);$('mobileTools').onclick=()=>$('app').classList.toggle('show-sidebar');
 document.addEventListener('keydown',e=>{const editing=e.target.matches('textarea,input,[contenteditable]');if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveNow();return}if(!editing&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();if(e.shiftKey)redoAction();else undoAction();return}if(!editing&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoAction();return}if(!editing&&(e.key==='Delete'||e.key==='Backspace')&&selectedId){removeObject(selectedId);selectedId=null;return}if(e.key==='Escape'){if(!$('confirm').hidden){$('confirm').hidden=true;return}if(presenting){present(false);return}setSelected(null);selectTool('select');$('app').classList.remove('show-sidebar')}});
 $('ack').onclick=()=>{try{localStorage.setItem(ACK,'yes')}catch{}$('notice').hidden=true};
-window.studioFlush=()=>saveNow();
-window.addEventListener('pagehide',()=>{try{localStorage.setItem(STORAGE,JSON.stringify({...current(),savedAt:Date.now()}))}catch{}});
+window.studioCanLeave=prepareLeave;
+window.studioFlush=()=>{if(unsaved)saveNow()};
 async function init(){let data=localSnapshot(STORAGE);try{data=newestSnapshot(await idbGet(),data);if(data){const clean=validate(data);restore(clean);undo=[];redo=[];updateUndoButtons()}if(!localStorage.getItem(ACK))$('notice').hidden=false}catch(e){console.warn('Restore unavailable',e)}selectTool('select');syncSidebar();resizeInk()}
+
+function installTouchNavigation(surface, canvas, zoom, canSwipe, onSwipe, ready=()=>true){
+ const fingers=new Map();let pan=null,pinch=null,blocked=false;
+ const limit=(v,min,max)=>Math.min(max,Math.max(min,v));
+ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const center=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+ const point=e=>({x:e.clientX,y:e.clientY});
+ const capture=id=>{try{surface.setPointerCapture(id)}catch{}};
+ const consume=e=>{e.preventDefault();e.stopImmediatePropagation()};
+ function beginPinch(){
+  const [a,b]=[...fingers.values()];const c=center(a,b),r=canvas.getBoundingClientRect(),s=zoom.get();
+  pinch={distance:Math.max(1,distance(a,b)),scale:s,x:(c.x-r.left)/s,y:(c.y-r.top)/s};
+  pan=null;blocked=true;cancelTouchStroke();for(const id of fingers.keys())capture(id);
+ }
+ surface.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch'||!ready())return;
+  // Leave text editing, object manipulation and controls alone on the first touch.
+  if(!fingers.size&&e.target.closest('.item,button,input,textarea,a,[contenteditable]'))return;
+  fingers.set(e.pointerId,point(e));
+  if(fingers.size>=2){if(!pinch)beginPinch();capture(e.pointerId);consume(e);return}
+  if(blocked){capture(e.pointerId);consume(e);return}
+  if(tool==='select'){
+   pan={id:e.pointerId,x:e.clientX,y:e.clientY,left:surface.scrollLeft,top:surface.scrollTop,at:performance.now(),swipe:canSwipe()};
+   capture(e.pointerId);setSelected(null);consume(e);
+  }
+ },true);
+ surface.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='touch'||!fingers.has(e.pointerId))return;
+  fingers.set(e.pointerId,point(e));
+  if(pinch&&fingers.size>=2){
+   const [a,b]=[...fingers.values()],c=center(a,b);
+   const next=limit(pinch.scale*distance(a,b)/pinch.distance,zoom.min(),zoom.max());
+   zoom.set(next);
+   const r=canvas.getBoundingClientRect(),actual=zoom.get();
+   surface.scrollLeft+=r.left+pinch.x*actual-c.x;
+   surface.scrollTop+=r.top+pinch.y*actual-c.y;
+   consume(e);return;
+  }
+  if(blocked){consume(e);return}
+  if(pan&&pan.id===e.pointerId){
+   surface.scrollLeft=pan.left-(e.clientX-pan.x);surface.scrollTop=pan.top-(e.clientY-pan.y);consume(e);
+  }
+ },true);
+ function finish(e){
+  if(e.pointerType!=='touch'||!fingers.has(e.pointerId))return;
+  fingers.delete(e.pointerId);
+  if(blocked||pinch){
+   pinch=null;if(!fingers.size)blocked=false;consume(e);return;
+  }
+  if(pan&&pan.id===e.pointerId){
+   const dx=e.clientX-pan.x,dy=e.clientY-pan.y;
+   const swipe=e.type==='pointerup'&&pan.swipe&&canSwipe()&&performance.now()-pan.at<1000&&Math.abs(dx)>=65&&Math.abs(dx)>Math.abs(dy)*1.5;
+   pan=null;consume(e);if(swipe)onSwipe(dx<0?1:-1);
+  }
+ }
+ surface.addEventListener('pointerup',finish,true);surface.addEventListener('pointercancel',finish,true);
+ // A touch that has left an uncaptured element must not become a stale finger.
+ surface.addEventListener('pointerleave',e=>{if(e.pointerType==='touch'&&!surface.hasPointerCapture(e.pointerId)&&!canvas.contains(e.target)){fingers.delete(e.pointerId);if(!fingers.size){pan=null;pinch=null;blocked=false}}},true);
+}
+
+const studioViewport=$('boardViewport'),studioStage=$('boardStage');
+function applyStudioZoom(value=studioScale){
+ if(!studioViewport.clientWidth||!studioViewport.clientHeight)return;
+ studioScale=Math.max(1,Math.min(4,value));
+ const w=studioViewport.clientWidth,h=studioViewport.clientHeight;
+ board.style.width=w+'px';board.style.height=h+'px';board.style.transform='scale('+studioScale+')';
+ studioStage.style.width=(w*studioScale)+'px';studioStage.style.height=(h*studioScale)+'px';
+ $('studioZoomReset').textContent=Math.round(studioScale*100)+'%';
+}
+function zoomStudioAtCenter(next){
+ const r=studioViewport.getBoundingClientRect(),b=board.getBoundingClientRect();
+ const x=r.left+r.width/2,y=r.top+r.height/2,lx=(x-b.left)/studioScale,ly=(y-b.top)/studioScale;
+ applyStudioZoom(next);const after=board.getBoundingClientRect();
+ studioViewport.scrollLeft+=after.left+lx*studioScale-x;
+ studioViewport.scrollTop+=after.top+ly*studioScale-y;
+}
+$('studioZoomOut').onclick=()=>zoomStudioAtCenter(studioScale/1.25);
+$('studioZoomIn').onclick=()=>zoomStudioAtCenter(studioScale*1.25);
+$('studioZoomReset').onclick=()=>{applyStudioZoom(1);studioViewport.scrollLeft=0;studioViewport.scrollTop=0};
+installTouchNavigation(studioViewport,board,{get:()=>studioScale,set:applyStudioZoom,min:()=>1,max:()=>4},()=>false,()=>{});
+new ResizeObserver(()=>{applyStudioZoom();resizeInk()}).observe(studioViewport);applyStudioZoom();
+
 new ResizeObserver(resizeInk).observe(board);resizeInk();init();
 setInterval(()=>{for(const render of timerRenderers.values())render()},250);
 })();
