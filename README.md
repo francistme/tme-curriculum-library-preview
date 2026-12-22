@@ -1,44 +1,46 @@
-# Tutor Me Education — Virtual Library (staging build)
+# Tutor Me Education — Virtual Library & Teaching Studio (Phase 6)
 
-**Status: private QA only.** This package preserves the approved Phase 5 homepage, its version/language switches, the teaching reader and original standalone Studio. The reader and Studio are separate pages within one Cloudflare Worker project. It is not deployed. Do not replace the live repository or change release mode until the administrator checks the configuration.
+**Release workflow:** develop and test on `phase-6-staging`; `main` is the official production branch. Do not promote to production before the release owner's acceptance test and authorization.
 
-## What's included
-- `public/index.html` — catalog homepage, fetches verified catalog metadata through `/api/catalog`.
-- `public/studio/index.html` — unchanged approved standalone Teaching Studio.
-- `public/reader/index.html` — PDF reader with the approved tools, loads the actual original PDF via the Worker; local upload fallback remains. No sample document or draft catalog is committed.
-- `public/vendor/pdfjs/` — bundled PDF.js, worker, fonts, CMaps, WASM and upstream license.
-- `worker/index.mjs` — Google OAuth, private QA access code, catalog and PDF endpoints; `worker/catalog.mjs` — source parsing, release gate and linked-document inventory.
-- `tests/release.test.mjs` — isolated tests of catalog, authentication, access checks and source review. Run `npm test`.
-- `wrangler.toml` — existing Worker name and non-sensitive configuration; `RELEASE_MODE = "preview"` is intentional.
+## Project layout
 
-## 1. Confirm hosting before uploading
+- `public/index.html` — homepage, library discovery and grouped resource directory.
+- `public/reader/index.html` — original PDF reader, annotation and presentation, local import/export.
+- `public/studio/index.html` — standalone whiteboard and teaching tools.
+- `public/vendor/pdfjs/` — pinned PDF.js 6.5.438 legacy browser build, matching worker and support assets, license files. Do not mix versions.
+- `worker/index.mjs` — read-only Google OAuth, catalogue and PDF endpoints.
+- `worker/catalog.mjs` — schema, allowlisted URLs, publication status and duplicate filtering.
+- `tests/` — automated regression tests. Run `npm test` from the repository root (Node 24 recommended).
+- `wrangler.toml` — Worker entry point and static assets directory. Production defaults to private preview until intentionally configured; the named staging hostname is public QA.
+- Legacy root `studio/` and `assets/` are historical, not part of the Worker static assets directory. Do not use them for the active interface.
 
-This uses Workers with static assets, matching the original v0.1 Worker handoff. If your current Cloudflare project is **Pages**, stop before changing its build settings; we should adapt the deployment to the existing project rather than replace or create another live site. Keep the existing GitHub code/branch as a backup. Use a **new staging branch and private staging deployment** first; do not deploy on the production branch. The provided Cloudflare dashboard confirms the existing Worker name is `tme-curriculum-library-preview` and the connected GitHub repository is `francistme/tme-curriculum-library-preview`. The Wrangler name now matches. The dashboard confirms root /, production branch main, and preview builds enabled with npx wrangler preview. Use phase-6-staging only. The explicit previews.vars block and Wrangler >=4.135.0 support Worker Previews. Do not change production settings or switch preview models without approval.
+## Runtime and secrets
 
-## 2. Google configuration (administrator only)
+Use a dedicated organization-authorized, read-only Google service account with Viewer access only to authorized curriculum. Enable Sheets, Drive and Docs APIs as needed. Configure encrypted Worker **runtime** secrets, not build variables:
 
-Use a dedicated service account approved by your organization. Enable the Google Sheets API, Drive API and Docs API in its project. Grant it **Viewer** access to the working catalog and Masterfile only, and only the curriculum PDF files/folders that the organization authorizes for this platform. Never grant domain-wide delegation, Editor access or blanket Drive access. PDF access fails closed if metadata cannot confirm anyone-link access and download capability. It does not change Drive permissions.
+- `GOOGLE_SERVICE_ACCOUNT_JSON`
+- `SHEET_ID`
+- `MASTERFILE_ID` (private review only)
+- `PREVIEW_TOKEN` (private preview only)
 
-Keep the credentials JSON only in Cloudflare encrypted secret `GOOGLE_SERVICE_ACCOUNT_JSON`. Set a long random QA access code in encrypted secret `PREVIEW_TOKEN`. Neither value belongs in GitHub, HTML, a public sheet or a ChatGPT message. Use Cloudflare Access/rate limiting on a staging domain when appropriate for internal review. The QA code is shared privately only with authorized reviewers; tutors don't need accounts in production.
+Never commit credentials. Staging and production bindings are separate. The public repository must not contain real catalog exports, curriculum PDFs, secret values or keys. Keep the existing `[previews.vars]` and production branch setting; do not use a production deploy command for staging.
 
-Also set the working catalog spreadsheet ID as secret `SHEET_ID` and curriculum Masterfile document ID as secret `MASTERFILE_ID`. The repository is public; these source IDs are intentionally absent from this package. Set all four secrets in Cloudflare Settings > Variables and secrets > Previews Base (not build variables or Production); existing previews need their own secrets updated if created before the base secrets were set. For local testing copy `.dev.vars.example` to `.dev.vars` and fill it locally without committing it. `npm install`, `npm test`, then `npm run dev`. Production deployment is intentionally not performed by this package.
+## Publication and PDF policy
 
-## 3. Private end-to-end QA
+The `Website Card Data` tab is the source of truth. Both public modes now publish existing candidate and explicitly approved statuses with recognized, validated source identities. Hidden duplicate, blank and unknown statuses are excluded. Use a distinct nonpublic status to hold a future record from publication; confirm authorization before listing resources. Metadata is not proof that any given PDF is downloadable.
 
-Visit the staging URL and enter the QA code. Open the Kindergarten English Abridged ELA Pre-Assessment. Clicking **Open reader** should automatically fetch the original PDF without a separate download. Draw on page one, go to another page, return, zoom, present, use sticky notes, timers and photos, and export an annotated page. Check original-link fallback and actual PDF loading under the deployed credentials. Verify that restricted/removed source records fail closed. Test on a fresh browser and mobile.
+The Worker checks catalog membership, PDF type, Google download capability, known size (80 MiB maximum), anonymous download / verified public sharing, and actual response signature and size. It does not proxy arbitrary Drive IDs. Google API requests have per-request deadlines. Original-source and local-upload fallbacks remain. The protected review endpoint is not exposed in public QA or production. No sharing changes are performed.
 
-The QA preview code protects all static assets and API routes; an unauthenticated caller can't fetch the draft catalog. No draft records are included as a fallback. /api/health is gated in preview. Production only returns records whose Website display status is exactly **Approved for tutor release** and whose source URL is recognized. PDF endpoint additionally checks approved/catalog membership, file type, download capability and anyone permission, plus an 80 MB size limit. Link sharing restrictions/resource keys or Google permission metadata can still prevent opening; then show the original-link/local-upload fallback. The Worker never retrieves arbitrary file IDs.
+The reader uses PDF.js canvas rendering without a scripting viewer. Its hashed Content Security Policy blocks arbitrary inline JavaScript/eval; WebAssembly and same-origin modules remain permitted. Regenerate its inline script SHA-256 hash when updating JavaScript. The current PDF.js version addresses the upstream advisory GHSA-hq66-cqwq-w95j; keep it updated after regression testing.
 
-## 4. Sync and approval
+## QA and deployment
 
-The **Website Card Data** tab is authoritative for catalog metadata. The homepage loads it on entry, and refreshes every five minutes while the library is visible. The Worker caches catalog reads for at most 60 seconds. Changes to this tab do not require a redeploy. A private QA-only comparison of direct links in the Masterfile against IDs in the working catalog is available at `/api/masterfile-review`, and a link/count appears in the preview after catalog refresh. This is a read-only comparison; it does not inspect nested folder contents, rewrite the Masterfile, automatically classify new sources, or approve them. Review newly discovered links, create/update their catalog rows with validated metadata, then set the release status only after rights and access checks. Removing or changing approvals updates production on the next refresh. PDF availability is checked again whenever a PDF is requested. No unreviewed link is automatically published.
+1. Run `npm test`. Check fresh browser catalog, PDF opens and denied resources, search/filter/version/language, reader/Studio, presentation, export, local storage and mobile gestures.
+2. Commit approved fixes to the staging branch (or merge a tested staging-only candidate PR). Confirm Cloudflare preview build and test the named staging URL.
+3. Obtain the release owner's physical phone/desktop sign-off and confirm curriculum distribution authorization.
+4. Configure the production runtime bindings and `RELEASE_MODE = "production"` deliberately, preserving staging independence; merge into `main` only after approval. Confirm production health, catalog count and sample file opens.
+5. For regression, use the previous known-good Cloudflare production deployment and a GitHub revert rather than force-pushing or deleting branches. Google source changes require separate rollback.
 
-The current connected-sheet check found 771 data rows and 498 deduplicated candidate source identities; **zero rows marked Approved for tutor release**. Do not switch to production until the owner approves the intended resources and checks authorization. Opening a file through a connected user account is not proof that every tutor can access it or that redistribution is authorized.
+Workspaces, favorites and annotations are stored in the browser on that device and origin; export editable backups before switching devices or clearing browser data. Never enter confidential learner data in shared-browser workspaces.
 
-## 5. Deploy only after staging approval
-
-Use the connected GitHub branch phase-6-staging to trigger a preview build, or npm run preview with authorized Cloudflare access. Do not run npm run deploy: that targets production. After end-to-end QA, approve release statuses, verify fresh-browser access and switch to production only with explicit owner approval. Use the existing GitHub integration/repository and preserve rollback branch.
-
-## Test scope
-
-JS syntax and simulated backend routing/auth/share checks were tested locally; the live Google OAuth call, live Cloudflare deployment and full interactive browser behavior still require staging validation. The user-facing layout was preserved from the approved prototype. No credentials supplied or permissions changed; no real candidate catalog or curriculum PDF is bundled.
+Upstream advisory: https://github.com/mozilla/pdf.js/security/advisories/GHSA-hq66-cqwq-w95j

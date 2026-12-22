@@ -4,13 +4,15 @@ const hosts=new Set(['drive.google.com','docs.google.com','ufli.education.ufl.ed
 export function sourceUrl(value){try{const u=new URL(value);return u.protocol==='https:'&&hosts.has(u.hostname)&&!u.username&&!u.password?u:null}catch{return null}}
 export function getIdentity(url){const u=sourceUrl(url);if(!u)return null;if(['drive.google.com','docs.google.com'].includes(u.hostname)){return u.pathname.match(/\/(?:d|folders)\/([A-Za-z0-9_-]+)/)?.[1]||u.searchParams.get('id')||null}return url}
 const str=x=>String(x??'').trim();
+// Existing catalog rows are publishable; unknown, blank, and hidden statuses fail closed.
+const publicStatuses=new Set(['Candidate — source/access QA pending','Approved for tutor release']);
 const alias={'Pre-Test':'Pre-Assessment','Post-Test':'Post-Assessment','Pre-Test Answer Key':'Pre-Assessment Answer Key','Post-Test Answer Key':'Post-Assessment Answer Key'};
 export function parseCatalog(rows,mode='preview'){
  if(!Array.isArray(rows)||HEADERS.some((h,i)=>str(rows[0]?.[i]).toLowerCase().replace(/[^a-z0-9]/g,'')!==h.toLowerCase().replace(/[^a-z0-9]/g,'')))throw Error('Catalog schema mismatch');
  const map=new Map();
  for(const raw of rows.slice(1)){
   const [id,title,grade,subject,course,originalLanguage,version,originalCategory,fileType,url,originalName,gate,note,status]=Array.from({length:14},(_,i)=>str(raw[i]));
-  if(!id||!title||!sourceUrl(url)||getIdentity(url)!==id||status==='Hide duplicate placement'||(mode==='production'&&status!=='Approved for tutor release'))continue;
+  if(!id||!title||!sourceUrl(url)||getIdentity(url)!==id||status==='Hide duplicate placement'||(mode!=='preview'&&!publicStatuses.has(status)))continue;
   const language=originalLanguage==='English (inferred)'?'English':originalLanguage||'Not specified';
   const category=alias[originalCategory]||originalCategory||(/Lesson Plan/i.test(originalName)?'Lesson Plan':fileType==='Folder'?'Resource collection':'Supplemental');
   // A source can have multiple categories, subjects and grade placements. Merge only compatible placements.

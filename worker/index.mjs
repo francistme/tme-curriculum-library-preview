@@ -1,6 +1,10 @@
 import {parseCatalog,inventoryDocument,driveId,sourceUrl} from './catalog.mjs';
 
 const encoder=new TextEncoder(), MAX_PDF=80*1024*1024;
+const API_TIMEOUT=20000, PDF_TIMEOUT=90000;
+// Abort includes response body consumption; no automatic retries of PDF downloads.
+const boundedFetch=(url,options={},timeout=API_TIMEOUT)=>
+ fetch(url,{...options,signal:AbortSignal.timeout(timeout)});
 
 const b64url=bytes=>btoa(String.fromCharCode(...bytes))
  .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,'');
@@ -100,8 +104,9 @@ async function token(env){
  let res;
 
  try{
-  res=await fetch(uri,{
+  res=await boundedFetch(uri,{
    method:'POST',
+   redirect:'error',
    headers:{
     'Content-Type':'application/x-www-form-urlencoded'
    },
@@ -134,13 +139,13 @@ async function token(env){
 }
 
 async function google(url,env,headers={}){
- return fetch(url,{
+ return boundedFetch(url,{
   headers:{
    Authorization:'Bearer '+await token(env),
    ...headers
   },
   redirect:'error'
- });
+ },url.includes('alt=media')?PDF_TIMEOUT:API_TIMEOUT);
 }
 
 async function rows(env){
@@ -405,6 +410,65 @@ function downloadUrl(value,base){
  }
 }
 
+// Both anonymous and authenticated downloads must match verified metadata.
+// Streams remain bounded and are never collected into one large buffer.
+export async function validatedPdf(r,size,allowOctetStream=false){
+ const acceptable=allowOctetStream
+  ?/^application\/(?:pdf|octet-stream)(?:;|$)/i
+  :/^application\/pdf(?:;|$)/i;
+ if(r.status!==200||!r.body||!Number.isSafeInteger(size)||size<5||size>MAX_PDF||
+    !acceptable.test(r.headers.get('content-type')||'')){
+  if(r.body)await r.body.cancel().catch(()=>{});
+  return null;
+ }
+ const length=r.headers.get('content-length');
+ if(length!==null&&Number(length)!==size){
+  await r.body.cancel().catch(()=>{});
+  return null;
+ }
+ const reader=r.body.getReader(),chunks=[],prefix=[];
+ let count=0;
+ try{
+  while(count<5){
+   const {done,value}=await reader.read();
+   if(done)throw Error('Truncated PDF');
+   if(!value.byteLength)continue;
+   count+=value.byteLength;
+   if(count>size)throw Error('PDF exceeds verified size');
+   chunks.push(value);
+   for(const byte of value){
+    if(prefix.length===5)break;
+    prefix.push(byte);
+   }
+  }
+  if(String.fromCharCode(...prefix)!=='%PDF-')throw Error('Invalid PDF signature');
+ }catch{
+  await reader.cancel().catch(()=>{});
+  return null;
+ }
+ return pdfResponse(new ReadableStream({
+  start(controller){for(const chunk of chunks)controller.enqueue(chunk)},
+  async pull(controller){
+   try{
+    const {done,value}=await reader.read();
+    if(done){
+     if(count!==size)controller.error(Error('PDF size mismatch'));
+     else controller.close();
+     return;
+    }
+    count+=value.byteLength;
+    if(count>size){
+     await reader.cancel().catch(()=>{});
+     controller.error(Error('PDF exceeds verified size'));
+     return;
+    }
+    controller.enqueue(value);
+   }catch(e){controller.error(e)}
+  },
+  cancel(reason){return reader.cancel(reason)}
+ }));
+}
+
 async function anonymousPdf(link,resourceKey,size){
 
  let u=downloadUrl(link);
@@ -426,12 +490,12 @@ async function anonymousPdf(link,resourceKey,size){
 
    // No credentials or private request headers are sent.
 
-   const r=await fetch(u.toString(),{
+   const r=await boundedFetch(u.toString(),{
     redirect:'manual',
     headers:{
      Accept:'application/pdf, application/octet-stream'
     }
-   });
+   },PDF_TIMEOUT);
 
    if([301,302,303,307,308].includes(r.status)){
 
@@ -448,109 +512,7 @@ async function anonymousPdf(link,resourceKey,size){
     continue;
    }
 
-   if(
-    r.status!==200||
-    !r.body||
-    !/^application\/(pdf|octet-stream)(?:;|$)/i.test(
-     r.headers.get('content-type')||''
-    )
-   ){
-    if(r.body)await r.body.cancel();
-    return null;
-   }
-
-   const length=r.headers.get('content-length');
-
-   if(length!==null&&Number(length)!==size){
-    await r.body.cancel();
-    return null;
-   }
-
-   const reader=r.body.getReader();
-   const chunks=[];
-
-   let count=0;
-
-   while(count<5){
-
-    const {done,value}=await reader.read();
-
-    if(done){
-     await reader.cancel();
-     return null;
-    }
-
-    chunks.push(value);
-    count+=value.byteLength;
-
-    if(count>size){
-     await reader.cancel();
-     return null;
-    }
-   }
-
-   const prefix=[];
-
-   for(const chunk of chunks){
-
-    for(const byte of chunk){
-     if(prefix.length===5)break;
-     prefix.push(byte);
-    }
-
-    if(prefix.length===5)break;
-   }
-
-   if(String.fromCharCode(...prefix)!=='%PDF-'){
-    await reader.cancel();
-    return null;
-   }
-
-   return pdfResponse(new ReadableStream({
-
-    start(controller){
-     for(const chunk of chunks){
-      controller.enqueue(chunk);
-     }
-    },
-
-    async pull(controller){
-
-     try{
-
-      const {done,value}=await reader.read();
-
-      if(done){
-
-       if(count!==size){
-        controller.error(Error('PDF size mismatch'));
-       }else{
-        controller.close();
-       }
-
-       return;
-      }
-
-      count+=value.byteLength;
-
-      if(count>size){
-       await reader.cancel();
-       controller.error(Error('PDF exceeds verified size'));
-       return;
-      }
-
-      controller.enqueue(value);
-
-     }catch(e){
-      controller.error(e);
-     }
-    },
-
-    cancel(reason){
-     return reader.cancel(reason);
-    }
-
-   }));
+   return await validatedPdf(r,size,true);
   }
 
  }catch{
@@ -620,7 +582,7 @@ async function pdf(request,env,mode,id){
   },403);
  }
 
- if(!Number.isFinite(+m.size)||+m.size<=0||+m.size>MAX_PDF){
+ if(!Number.isSafeInteger(+m.size)||+m.size<5||+m.size>MAX_PDF){
   return json({
    error:'PDF exceeds the reader size limit or size is unknown.'
   },413);
@@ -661,18 +623,11 @@ async function pdf(request,env,mode,id){
   env,extra
  );
 
- if(
-  !media.ok||
-  !/^application\/pdf(?:;|$)/i.test(
-   media.headers.get('content-type')||''
-  )
- ){
-  return json({
-   error:'Original PDF could not be loaded.'
-  },502);
+ const verified=await validatedPdf(media,+m.size);
+ if(!verified){
+  return json({error:'Original PDF could not be loaded or verified.'},502);
  }
-
- return pdfResponse(media.body);
+ return verified;
 }
 
 /* ==================================
