@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-5QeZkkgr8KTMNTwFF1K+XD4qZURDKYUsHiA2O8wYg20=' 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-wrTQRaM0UQqdqwuYBBdL7XJH6L6DlkzE7GQQNMWwsjc=' 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TME Curriculum Teaching Reader</title>
@@ -624,6 +624,24 @@ installTouchNavigation(viewport,board,{
  min:()=>.15,max:()=>3,finished:changed
 },()=>paper.offsetWidth<=viewport.clientWidth-parseFloat(getComputedStyle(viewport).paddingLeft)-parseFloat(getComputedStyle(viewport).paddingRight)+5,delta=>showPage(pageIndex+delta),()=>!!pageTotal&&!loading&&!pageTransition&&!paper.hidden);
 
+const fine=matchMedia('(any-pointer: fine)');
+  viewport.addEventListener('wheel',e=>{
+   if(!fine.matches||!pageTotal||loading||pageTransition||paper.hidden||!($("mobileWorkspaceSheet")?.hidden??true)||!$("confirm").hidden||!$("notice").hidden||e.target.closest('textarea,input,select,button,[contenteditable],.item'))return;
+   const unit=e.deltaMode===1?16:e.deltaMode===2?viewport.clientHeight:1;
+   if(e.shiftKey){if(e.deltaY){e.preventDefault();viewport.scrollTop+=e.deltaY*unit;viewport.scrollLeft+=e.deltaX*unit}return}
+   if(!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+   e.preventDefault();
+   const current=readerScale, next=Math.max(.15,Math.min(3,current*Math.exp(-Math.max(-180,Math.min(180,e.deltaY*unit))*.0025)));
+   if(Math.abs(next-current)<.00001)return;
+   const before=board.getBoundingClientRect();
+   const x=Math.max(0,Math.min(before.width,e.clientX-before.left)),y=Math.max(0,Math.min(before.height,e.clientY-before.top));
+   const anchorX=before.left+x,anchorY=before.top+y;
+   zoomMode='manual';zoomManual=next;applyZoom();
+   const after=board.getBoundingClientRect(),ratio=readerScale/current;
+   viewport.scrollLeft+=after.left+x*ratio-anchorX;
+   viewport.scrollTop+=after.top+y*ratio-anchorY;
+   changed();
+  },{passive:false});
 new ResizeObserver(()=>{if(pageTotal){applyZoom();resizeInk()}}).observe(viewport);
 async function init(){
  selectTool('select');syncSidebar();refreshNav();paper.hidden=true;

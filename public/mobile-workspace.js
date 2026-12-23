@@ -38,6 +38,14 @@
  const enablePresent=()=>{if(reader&&media.matches&&!autoPresent&&!el('present').disabled){autoPresent=!document.body.classList.contains('presenting');if(autoPresent)el('present').click()}};
  if(reader){new MutationObserver(()=>{syncTitle()}).observe(el('documentTitle'),{childList:true,subtree:true,characterData:true});new MutationObserver(syncTitle).observe(el('saveStatus'),{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});new MutationObserver(()=>{pingPage();enablePresent()}).observe(el('pdfPage'),{attributes:true,attributeFilter:['src']});new MutationObserver(enablePresent).observe(el('present'),{attributes:true,attributeFilter:['disabled']});}
 
+ if(reader){
+  const wheelHint=node('p','wheel-zoom-hint','Scroll to zoom · Shift + scroll to pan');
+  wheelHint.style.cssText='margin:5px 0 0;font-size:11px;color:var(--muted);flex-basis:100%';
+  view.append(wheelHint);
+  const fine=matchMedia('(any-pointer: fine)');
+  const syncHint=()=>{wheelHint.hidden=!fine.matches};fine.addEventListener('change',syncHint);syncHint();
+
+ }
  const move=(n,to)=>{if(!n)return;const anchor=document.createComment('mobile-control');n.before(anchor);moved.push([n,anchor]);to.append(n)};
  const moveId=(id,to)=>move(el(id),to);
  const hide=(restore=true)=>{sheet.hidden=true;scrim.hidden=true;for(const b of [more,bottom])b.setAttribute('aria-expanded','false');if(restore&&opener?.isConnected)(opener.getClientRects().length?opener:bottom).focus();opener=null};
