@@ -39,7 +39,7 @@
  if(reader){new MutationObserver(()=>{syncTitle()}).observe(el('documentTitle'),{childList:true,subtree:true,characterData:true});new MutationObserver(syncTitle).observe(el('saveStatus'),{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});new MutationObserver(()=>{pingPage();enablePresent()}).observe(el('pdfPage'),{attributes:true,attributeFilter:['src']});new MutationObserver(enablePresent).observe(el('present'),{attributes:true,attributeFilter:['disabled']});}
 
  if(reader){
-  const wheelHint=node('p','wheel-zoom-hint','Scroll to zoom · Shift + scroll to pan');
+  const wheelHint=node('p','wheel-zoom-hint','Scroll to zoom · Select and drag to pan');
   wheelHint.style.cssText='margin:5px 0 0;font-size:11px;color:var(--muted);flex-basis:100%';
   view.append(wheelHint);
   const fine=matchMedia('(any-pointer: fine)');

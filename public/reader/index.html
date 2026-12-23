@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-wrTQRaM0UQqdqwuYBBdL7XJH6L6DlkzE7GQQNMWwsjc=' 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-voXhy5uq7jq0T/obPrCKepxr2sFESEKigWK197bJhHY=' 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TME Curriculum Teaching Reader</title>
@@ -199,6 +199,12 @@
  .reader-nav .navgroup>.btn{min-width:36px}
  .thumb-panel{position:absolute;left:0;top:0;bottom:0;width:min(180px,55%);box-shadow:3px 0 12px #0002}
 }
+@media(any-pointer:fine){
+ .reader-viewport.mouse-pan-ready,.reader-viewport.mouse-pan-ready #board{cursor:grab}
+ .reader-viewport.mouse-panning,.reader-viewport.mouse-panning #board{cursor:grabbing;user-select:none}
+ .reader-viewport.mouse-pan-ready .item{cursor:auto}
+ .reader-viewport.mouse-pan-ready textarea{cursor:text}
+}
 </style>
 <link rel="stylesheet" href="/mobile-workspace.css">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#fffdfa"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TME Library"><link rel="apple-touch-icon" href="/icons/tme-logo-apple-180.png"><link rel="icon" type="image/png" href="/icons/icon-192.png">
@@ -307,7 +313,7 @@ $('eraseAll').onclick=()=>{if(!strokes.length)return toast('This page has no ink
 function spotAt(x,y){spotX=x;spotY=y;const r=spotRadius;$('spotlight').style.background=`radial-gradient(circle ${r}px at ${x}px ${y}px, transparent 0px,transparent ${Math.max(0,r-8)}px,rgba(17,28,39,.78) ${r}px)`}
 board.onpointermove=e=>{if(tool==='spotlight'){const r=board.getBoundingClientRect();spotAt((e.clientX-r.left)/readerScale,(e.clientY-r.top)/readerScale)}};
 $('spotSize').oninput=e=>{spotRadius=+e.target.value;spotAt(spotX||board.clientWidth/2,spotY||board.clientHeight/2)};
-function selectTool(name){tool=name;document.querySelectorAll('[data-tool]').forEach(b=>{const yes=b.dataset.tool===name;b.classList.toggle('active',yes);b.classList.toggle('spot',yes&&name==='spotlight')});ink.style.pointerEvents=drawingTool()?'auto':'none';$('spotlight').hidden=name!=='spotlight';$('brushLabel').hidden=!drawingTool();$('spotLabel').hidden=name!=='spotlight';$('whiteboardToggle').classList.toggle('active',name!=='spotlight');$('whiteboardToggle').setAttribute('aria-pressed',String(name!=='spotlight'));$('spotlightToggle').classList.toggle('spot-active',name==='spotlight');$('spotlightToggle').setAttribute('aria-pressed',String(name==='spotlight'));if(name==='spotlight')spotAt(board.clientWidth/2,board.clientHeight/2)}
+function selectTool(name){tool=name;syncMousePan();document.querySelectorAll('[data-tool]').forEach(b=>{const yes=b.dataset.tool===name;b.classList.toggle('active',yes);b.classList.toggle('spot',yes&&name==='spotlight')});ink.style.pointerEvents=drawingTool()?'auto':'none';$('spotlight').hidden=name!=='spotlight';$('brushLabel').hidden=!drawingTool();$('spotLabel').hidden=name!=='spotlight';$('whiteboardToggle').classList.toggle('active',name!=='spotlight');$('whiteboardToggle').setAttribute('aria-pressed',String(name!=='spotlight'));$('spotlightToggle').classList.toggle('spot-active',name==='spotlight');$('spotlightToggle').setAttribute('aria-pressed',String(name==='spotlight'));if(name==='spotlight')spotAt(board.clientWidth/2,board.clientHeight/2)}
 function toggleSpotlight(){selectTool(tool==='spotlight'?'select':'spotlight')}
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>b.dataset.tool==='spotlight'?toggleSpotlight():selectTool(b.dataset.tool));
 $('spotlightToggle').onclick=()=>{toggleSpotlight();$('app').classList.remove('show-sidebar')};
@@ -478,7 +484,7 @@ function applyZoom(){
  board.style.width=logicalW+'px';board.style.height=logicalH+'px';
  board.style.transform='scale('+readerScale+')';
  paper.style.width=(logicalW*readerScale)+'px';paper.style.height=(logicalH*readerScale)+'px';
- $('zoomValue').textContent=Math.round(readerScale*100)+'%';
+ $('zoomValue').textContent=Math.round(readerScale*100)+'%';syncMousePan();
 }
 function refreshNav(){
  $('thumbToggle').disabled=!pdfDoc||!pageTotal||loading;
@@ -625,6 +631,35 @@ installTouchNavigation(viewport,board,{
 },()=>paper.offsetWidth<=viewport.clientWidth-parseFloat(getComputedStyle(viewport).paddingLeft)-parseFloat(getComputedStyle(viewport).paddingRight)+5,delta=>showPage(pageIndex+delta),()=>!!pageTotal&&!loading&&!pageTransition&&!paper.hidden);
 
 const fine=matchMedia('(any-pointer: fine)');
+ let mousePan=null;
+ function syncMousePan(){
+  const v=$('readerViewport');if(!v)return;
+  const ready=tool==='select'&&!$('paperShell').hidden&&(v.scrollWidth>v.clientWidth+1||v.scrollHeight>v.clientHeight+1);
+  v.classList.toggle('mouse-pan-ready',ready);
+  if(!ready&&mousePan)endMousePan();
+ }
+ function endMousePan(e){
+  if(!mousePan||(e&&e.pointerId!==mousePan.id))return;
+  const id=mousePan.id;mousePan=null;viewport.classList.remove('mouse-panning');
+  try{if(viewport.hasPointerCapture(id))viewport.releasePointerCapture(id)}catch{}
+ }
+ viewport.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='mouse'||e.button!==0||!pageTotal||loading||pageTransition||paper.hidden||tool!=='select'||e.target.closest('.item,button,input,textarea,select,a,[contenteditable]')||!($('mobileWorkspaceSheet')?.hidden??true)||!$('confirm').hidden||!$('notice').hidden)return;
+  if(viewport.scrollWidth<=viewport.clientWidth+1&&viewport.scrollHeight<=viewport.clientHeight+1)return;
+  const rect=viewport.getBoundingClientRect();if(e.clientX>=rect.left+viewport.clientWidth||e.clientY>=rect.top+viewport.clientHeight)return;
+  mousePan={id:e.pointerId,x:e.clientX,y:e.clientY,left:viewport.scrollLeft,top:viewport.scrollTop};
+  viewport.classList.add('mouse-panning');setSelected(null);
+  if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+  viewport.setPointerCapture(e.pointerId);e.preventDefault();
+ },true);
+ viewport.addEventListener('pointermove',e=>{
+  if(!mousePan||e.pointerId!==mousePan.id)return;
+  if(!(e.buttons&1)||tool!=='select'||loading||pageTransition){endMousePan(e);return}
+  viewport.scrollLeft=mousePan.left-(e.clientX-mousePan.x);viewport.scrollTop=mousePan.top-(e.clientY-mousePan.y);e.preventDefault();
+ },true);
+ for(const evt of ['pointerup','pointercancel','lostpointercapture'])viewport.addEventListener(evt,endMousePan,true);
+ window.addEventListener('blur',()=>endMousePan());
+
   viewport.addEventListener('wheel',e=>{
    if(!fine.matches||!pageTotal||loading||pageTransition||paper.hidden||!($("mobileWorkspaceSheet")?.hidden??true)||!$("confirm").hidden||!$("notice").hidden||e.target.closest('textarea,input,select,button,[contenteditable],.item'))return;
    const unit=e.deltaMode===1?16:e.deltaMode===2?viewport.clientHeight:1;
@@ -643,6 +678,7 @@ const fine=matchMedia('(any-pointer: fine)');
    changed();
   },{passive:false});
 new ResizeObserver(()=>{if(pageTotal){applyZoom();resizeInk()}}).observe(viewport);
+new ResizeObserver(syncMousePan).observe(paper);
 async function init(){
  selectTool('select');syncSidebar();refreshNav();paper.hidden=true;
  $('documentTitle').textContent=config.title||'Curriculum document';
