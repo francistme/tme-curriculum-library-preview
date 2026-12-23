@@ -81,3 +81,53 @@
  .mobile-reader .paper-shell{margin:auto}
  .mobile-reader .reader-canvas-row>#readerPrev,.mobile-reader .reader-canvas-row>#readerNext{width:32px}
 }
+
+/* Desktop: the same document-first workspace, with a centered toolbar. */
+.desktop-workspace{overflow:hidden}
+.desktop-workspace .sitebar,.desktop-workspace .sidebar,.desktop-workspace .studio-heading,.desktop-workspace #mobileTools,.desktop-workspace #toggleRibbon,.desktop-workspace .toolbar>.sep,.desktop-workspace .toolbar>.grow,.desktop-reader .reader-nav{display:none!important}
+.desktop-workspace .app,.desktop-workspace.presenting .app{display:block;height:100dvh;min-height:0}
+.desktop-workspace .main,.desktop-workspace.presenting .main{height:100dvh;min-height:0;padding:0;gap:0}
+.desktop-workspace .topbar,.desktop-workspace.presenting .topbar{display:flex;align-items:center;justify-content:space-between;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:7px 16px;gap:12px;min-height:46px;flex:0 0 auto}
+.desktop-workspace.embedded-mobile-reader .topbar{display:none!important}
+.desktop-workspace .topbar .actions{flex:0 0 auto;gap:8px}
+.desktop-workspace .topbar .mobile-more{display:inline-flex;align-items:center;justify-content:center;min-width:42px;font-size:23px;line-height:1}
+.desktop-workspace.presenting #present{display:none}
+.desktop-workspace .present-exit-slot{padding:0;border:0}
+.desktop-workspace .studio,.desktop-workspace.presenting .studio{border:0;border-radius:0;box-shadow:none;min-height:0;flex:1;background:#eef0f1}
+.desktop-workspace .reader-canvas-row,.desktop-workspace .board-viewport{order:1;min-height:0;flex:1 1 0}
+.desktop-workspace .reader-viewport,.desktop-workspace.presenting .reader-viewport{padding:12px 56px}
+.desktop-reader .reader-viewport:has(.paper-shell:not([hidden])){display:flex;flex-direction:column;align-items:flex-start}
+.desktop-reader .paper-shell{margin:auto}
+.desktop-workspace .ribbon-layout{order:3;flex:none;align-self:center;justify-content:center;align-items:stretch;overflow:visible;min-height:56px;padding:5px 7px;margin:8px 0 10px;border:1px solid #d9dee1;border-radius:15px;gap:3px;background:#fff;box-shadow:0 5px 16px #17263313}
+.desktop-workspace .ribbon-layout .toolbar,.desktop-workspace.presenting .ribbon-layout .toolbar{display:flex;flex-wrap:nowrap;align-items:stretch;overflow:visible;gap:3px;border:0;padding:0;min-height:0;max-height:none;flex:0 1 auto}
+.desktop-workspace .ribbon-layout.collapsed .toolbar{display:none}
+.desktop-workspace .toolbar>.tool,.desktop-workspace .mobile-bottom-more{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:44px;min-width:65px;padding:5px 9px;font-size:11px;line-height:1.15;gap:3px;white-space:nowrap;border-radius:8px}
+.desktop-workspace .mobile-bottom-more{background:#fff;color:var(--ink);border:1px solid transparent;font-weight:750}
+.desktop-workspace .mobile-bottom-more:hover,.desktop-workspace .mobile-bottom-more[aria-expanded=true]{background:#fae7eb;color:#aa263c}
+.desktop-workspace .mobile-glyph{font-size:20px;line-height:1}
+.desktop-workspace .toolbar>[data-tool=select] .mobile-glyph{display:block;width:17px;height:17px;background:currentColor;clip-path:polygon(12% 0,88% 55%,57% 60%,76% 92%,59% 100%,40% 66%,17% 88%);font-size:0}
+.desktop-reader .reader-canvas-row>#readerPrev,.desktop-reader .reader-canvas-row>#readerNext{position:absolute;top:50%;transform:translateY(-50%);z-index:5;display:grid;place-items:center;width:44px;height:52px;padding:0;border:1px solid #e0e2e4;border-radius:11px;font-size:23px;color:#a7233e;background:white;box-shadow:0 2px 8px #17263313}
+.desktop-reader .reader-canvas-row>#readerPrev{left:10px}
+.desktop-reader .reader-canvas-row>#readerNext{right:10px}
+.desktop-reader .reader-canvas-row>.btn:disabled{opacity:.35;box-shadow:none}
+.desktop-reader .reader-canvas-row:has(.thumb-panel:not([hidden]))>#readerPrev{visibility:hidden}
+.desktop-reader .mobile-page-toast{display:block;position:absolute;bottom:15px;left:50%;transform:translateX(-50%);background:#182531e6;color:white;border-radius:20px;padding:7px 14px;font-size:12px;opacity:0;pointer-events:none;z-index:6;transition:opacity .2s;white-space:nowrap}
+.desktop-reader .mobile-page-toast.visible{opacity:1}
+.desktop-workspace .mobile-doc-info{display:block;font-size:12px;line-height:1.4;color:var(--muted);margin:10px 0;overflow-wrap:anywhere}
+.desktop-workspace .mobile-scrim:not([hidden]){display:block;position:fixed;inset:0;z-index:91;background:#17263335;border:0;padding:0}
+.desktop-workspace .mobile-sheet:not([hidden]){display:block;position:fixed;z-index:92;right:18px;top:12px;bottom:12px;width:min(420px,calc(100vw - 36px));overflow-y:auto;overscroll-behavior:contain;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 6px 32px #17263328}
+.desktop-workspace .mobile-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:-16px;background:white;padding:7px 0 10px;z-index:1;border-bottom:1px solid var(--line)}
+.desktop-workspace .mobile-sheet-head strong{font-size:17px}
+.desktop-workspace .mobile-sheet .btn,.desktop-workspace .mobile-sheet .tool{min-height:38px;font-size:12px;padding:8px 10px;text-align:center}
+.desktop-workspace .mobile-sheet h3{font-size:12px;font-weight:750;color:var(--muted);margin:16px 0 7px}
+.desktop-workspace .mobile-sheet-group{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.desktop-workspace .mobile-sheet .presentation-tools{display:contents!important}
+.desktop-workspace .mobile-sheet .swatch{width:36px;height:36px;margin:4px;border-width:3px}
+.desktop-workspace .mobile-sheet .sliders{min-height:42px;flex:1 1 100%;font-size:12px}
+.desktop-workspace .mobile-sheet .sliders input{width:180px}
+.desktop-workspace .mobile-sheet .mobile-zoom,.desktop-workspace .mobile-sheet .navgroup{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.desktop-workspace .mobile-sheet .export-wrap{display:flex;flex-direction:column;flex:1 1 100%}
+.desktop-workspace .mobile-sheet .export-menu{position:static;min-width:0;box-shadow:none;margin-top:4px}
+.desktop-workspace .mobile-sheet a.btn{text-decoration:none;display:flex;align-items:center}
+.desktop-workspace .mobile-sheet input#pageNumber{width:52px;border:1px solid var(--line);border-radius:6px;padding:6px}
+.desktop-workspace .toast{bottom:80px;pointer-events:none}
