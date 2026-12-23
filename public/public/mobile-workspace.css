@@ -1,0 +1,59 @@
+/* Mobile-only teaching layout. The original desktop controls stay intact. */
+.mobile-more,.mobile-sheet,.mobile-scrim,.mobile-bottom-more{display:none}
+@media (max-width:760px), (pointer:coarse) and (max-height:540px){
+ body.mobile-workspace{overflow:hidden}
+ .mobile-workspace .main,.mobile-workspace.presenting .main{padding:0;gap:0;height:100dvh;min-height:0}
+ .mobile-workspace .topbar,.mobile-workspace.presenting .topbar{display:flex;flex-wrap:nowrap;min-height:0;padding:4px 8px;border:0;border-bottom:1px solid var(--line);border-radius:0;gap:6px;flex:0 0 auto}
+ .mobile-workspace .topbar>div:first-child,.mobile-workspace .topbar:has(.status-warning)>div:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:2px;flex:1 1 0;min-width:0;overflow:hidden}
+ .mobile-workspace .topbar b,.mobile-workspace .topbar:has(.status-warning) b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+ .mobile-workspace .topbar .status{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;margin:0}
+ .mobile-workspace .topbar .status-warning{white-space:normal}
+ .mobile-workspace .topbar .actions{flex:0 0 auto;gap:4px;overflow:visible}
+ .mobile-workspace .topbar .btn{min-height:40px;font-size:12px;padding:6px 9px}
+ .mobile-workspace .topbar #present{margin:0}
+ .mobile-workspace.presenting .topbar #present{display:none}
+ .mobile-workspace .mobile-more{display:inline-flex;align-items:center;justify-content:center;min-width:40px}
+ .mobile-workspace .present-exit-slot{padding:0;display:flex;align-items:center}
+ .mobile-workspace #exitPresent{position:static;box-shadow:none;padding:7px 10px}
+ .mobile-workspace #exitPresent .exit-short{display:inline}.mobile-workspace #exitPresent .exit-full{display:none}
+ .mobile-workspace #mobileTools,.mobile-workspace .studio-heading,.mobile-workspace .sidebar{display:none!important}
+ .mobile-workspace .studio{border:0;border-radius:0;box-shadow:none;min-height:0;flex:1}
+ .mobile-workspace .reader-canvas-row,.mobile-workspace .board-viewport{order:1;min-height:0;flex:1 1 0}
+ .mobile-workspace .reader-viewport{padding:3px}
+ .mobile-workspace .reader-nav,.mobile-workspace.presenting .reader-nav{order:2;flex:0 0 auto;justify-content:center;padding:1px 4px;gap:0;border-top:1px solid var(--line);border-bottom:0;min-height:42px}
+ .mobile-workspace .reader-nav .navgroup{justify-content:center;gap:5px;flex-wrap:nowrap}
+ .mobile-workspace .reader-nav .btn{min-height:40px;min-width:40px;border:0;padding:4px 7px;font-size:13px}
+ .mobile-workspace .reader-nav label{display:flex;align-items:center;gap:3px;font-size:11px}
+ .mobile-workspace .reader-nav input{width:40px;min-height:32px;font-size:14px}
+ .mobile-workspace .ribbon-layout{order:3;border-top:1px solid var(--line);border-bottom:0;align-items:stretch;overflow:visible;min-height:48px;padding:2px 3px max(2px,env(safe-area-inset-bottom));gap:2px}
+ .mobile-workspace .ribbon-layout .toolbar,.mobile-workspace.presenting .ribbon-layout .toolbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;overflow:visible;min-height:0;max-height:none;padding:0;gap:2px;border:0;flex:1}
+ .mobile-workspace .ribbon-layout.collapsed .toolbar{display:none}
+ .mobile-workspace .toolbar>.sep,.mobile-workspace .toolbar>.grow,.mobile-workspace #toggleRibbon{display:none!important}
+ .mobile-workspace .toolbar>.tool,.mobile-workspace .mobile-bottom-more{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:44px;min-width:0;padding:3px 1px;font-size:10px;line-height:1.15;gap:2px;white-space:normal;text-align:center;border-radius:7px}
+ .mobile-workspace .toolbar>.tool .mobile-glyph,.mobile-workspace .mobile-bottom-more .mobile-glyph{font-size:17px;line-height:1}
+ .mobile-workspace .mobile-bottom-more{width:20%;flex:0 0 20%;max-width:76px;background:#fff;color:var(--ink);border:1px solid transparent;font-weight:750}
+ .mobile-workspace .mobile-bottom-more[aria-expanded=true]{background:#fae7eb;color:#aa263c}
+ .mobile-workspace .mobile-scrim:not([hidden]){display:block;position:fixed;inset:0;z-index:91;background:#17263345;border:0;padding:0}
+ .mobile-workspace .mobile-sheet:not([hidden]){display:block;position:fixed;z-index:92;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 -5px 45px #17263333}
+ .mobile-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:-12px;background:white;padding:5px 0 8px;z-index:1;border-bottom:1px solid var(--line)}
+ .mobile-sheet-head strong{font-size:16px}.mobile-sheet .btn,.mobile-sheet .tool{min-height:44px;font-size:12px;padding:8px 10px;text-align:center}
+ .mobile-sheet h3{font-size:11px;font-weight:750;color:var(--muted);margin:14px 0 6px}
+ .mobile-sheet-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+ .mobile-sheet .presentation-tools{display:contents!important}
+ .mobile-sheet .swatch{width:36px;height:36px;margin:4px;border-width:3px}
+ .mobile-sheet .sliders{min-height:42px;flex:1 1 100%;font-size:12px}
+ .mobile-sheet .sliders input{width:min(180px,50vw)}
+ .mobile-sheet .mobile-zoom,.mobile-sheet .navgroup{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+ .mobile-sheet .export-wrap{display:flex;flex-direction:column;flex:1 1 100%}
+ .mobile-sheet .export-menu{position:static;min-width:0;box-shadow:none;margin-top:4px}
+ .mobile-sheet .export-menu button{min-height:40px}
+ .mobile-sheet a.btn{text-decoration:none;display:flex;align-items:center}
+ .mobile-workspace .toast{bottom:60px;max-width:90vw}
+}
+@media (pointer:coarse) and (max-height:420px){.mobile-workspace .topbar .status{display:none}.mobile-workspace .topbar .status-warning{display:block}.mobile-workspace .ribbon-layout{min-height:44px}.mobile-workspace .reader-nav{min-height:40px}}
+@media (max-width:760px), (pointer:coarse) and (max-height:540px){
+ .mobile-workspace .toolbar>[data-tool=select] .mobile-glyph{display:block;width:17px;height:17px;background:currentColor;clip-path:polygon(12% 0,88% 55%,57% 60%,76% 92%,59% 100%,40% 66%,17% 88%);font-size:0}
+ .mobile-workspace .toast{pointer-events:none}
+ .mobile-workspace .reader-nav #readerPrev,.mobile-workspace .reader-nav #readerNext{font-size:18px;line-height:1}
+ .mobile-workspace .present-exit-slot{border:0}
+}
