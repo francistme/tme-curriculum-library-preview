@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { HEADERS, parseCatalog } from '../worker/catalog.mjs';
+import worker from '../worker/index.mjs';
 
 const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 const source=html.match(/<script>([\s\S]*?)<\/script>/)[1];
@@ -20,9 +21,14 @@ const samples=[HEADERS,
 const groups=groupRecords(parseCatalog(samples,'preview'));
 const criteria={grade:'Kindergarten',subject:'',language:'',category:'',version:'',query:'',unit:'',lesson:''};
 const selected=c=>filteredGroups(groups,{...criteria,...c}).flatMap(g=>g.variants).map(v=>v.id);
-test('pilot records are private and excluded from public QA and production',()=>{
+test('pilot records appear only in dedicated Kindergarten QA or private preview',()=>{
  for(const mode of ['public-qa','production']) assert.deepEqual(parseCatalog(samples,mode).map(r=>r.id),['test_resource_id_005']);
  assert.equal(parseCatalog(samples,'preview').length,5);
+ assert.equal(parseCatalog(samples,'kindergarten-qa').length,5);
+ const outside=row('test_resource_id_006','Math','English','i-Ready | Unit 1 | Lesson 1');
+ outside[2]='Grade 1';
+ assert.equal(parseCatalog([...samples,outside],'kindergarten-qa').length,5);
+ assert.equal(parseCatalog([HEADERS,row('test_resource_id_007','Math','English','i-Ready | Unit 1 | Lesson 1','Unknown')],'kindergarten-qa').length,0);
 });
 test('course path only handles explicit i-Ready structured records',()=>{
  assert.equal(lessonPath(''),null);assert.equal(lessonPath('Algebra 1'),null);
@@ -41,5 +47,17 @@ test('unfiltered grade retains legacy assessment and materials are searchable',(
 test('preview configuration isolates pilot catalog from default deployment',()=>{
  const config=readFileSync(new URL('../wrangler.toml',import.meta.url),'utf8');
  assert.match(config,/\[vars\]\s+SHEET_TAB = "Website Card Data"\s+RELEASE_MODE = "preview"/);
- assert.match(config,/\[previews.vars\]\s+SHEET_TAB = "Kindergarten Pilot Catalog"\s+RELEASE_MODE = "preview"/);
+ assert.match(config,/\[previews.vars\]\s+SHEET_TAB = "Kindergarten Pilot Catalog"\s+RELEASE_MODE = "kindergarten-qa"/);
+});
+
+test('password-free mode only activates on dedicated hostname, leaving private endpoints gated',async()=>{
+ const env={RELEASE_MODE:'kindergarten-qa'};
+ const host='https://phase-6-kindergarten-pilot-tme-curriculum-library-preview.tutor-guide.workers.dev';
+ const health=await worker.fetch(new Request(host+'/api/health'),env);
+ assert.equal(health.status,200);
+ assert.equal((await health.json()).mode,'kindergarten-qa');
+ const other=await worker.fetch(new Request('https://phase-6-staging-tme-curriculum-library-preview.tutor-guide.workers.dev/api/health'),env);
+ assert.equal(other.status,401);
+ const review=await worker.fetch(new Request(host+'/api/masterfile-review'),env);
+ assert.equal(review.status,404);
 });

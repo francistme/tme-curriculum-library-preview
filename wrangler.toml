@@ -15,4 +15,5 @@ RELEASE_MODE = "preview"
 
 [previews.vars]
 SHEET_TAB = "Kindergarten Pilot Catalog"
-RELEASE_MODE = "preview"
+RELEASE_MODE = "kindergarten-qa"
+

@@ -669,15 +669,19 @@ export default {
 
   const u=new URL(request.url);
 
-  // Password-free QA applies only to the named staging hostname.
+  // Each password-free QA mode is restricted to its exact preview hostname.
   const publicQA=env.RELEASE_MODE==='public-qa'&&
    u.hostname==='phase-6-staging-tme-curriculum-library-preview.tutor-guide.workers.dev';
+  const kindergartenQA=env.RELEASE_MODE==='kindergarten-qa'&&
+   u.hostname==='phase-6-kindergarten-pilot-tme-curriculum-library-preview.tutor-guide.workers.dev';
 
   const mode=env.RELEASE_MODE==='production'
    ?'production'
-   :publicQA
-    ?'public-qa'
-    :'preview';
+   :kindergartenQA
+    ?'kindergarten-qa'
+    :publicQA
+     ?'public-qa'
+     :'preview';
 
   const path=u.pathname;
 
