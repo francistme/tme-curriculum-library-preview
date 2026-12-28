@@ -1,0 +1,17 @@
+.release-slot{max-width:1120px;margin:0 auto}
+.release-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fffdfa;border:1px solid #e3d5d8;border-left:4px solid #ba2141;border-radius:9px;padding:13px 16px;margin:0 0 20px;color:#29262a}
+.release-banner strong{display:block;font-size:14px;line-height:1.4}
+.release-banner p{margin:3px 0 0;font-size:13px;line-height:1.45;color:#5b5656}
+.release-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.release-actions button,.release-done{border:1px solid #ba2141;background:#ba2141;color:white;font-weight:700;border-radius:7px;padding:9px 13px;min-height:40px;font-size:13px}
+.release-actions .release-later{background:transparent;color:#a71f3c;border-color:transparent}
+.release-footer{display:flex;align-items:center;justify-content:center;gap:12px;color:#716b68;font-size:12px;margin-top:26px}
+.release-footer button{border:0;background:transparent;color:#a71f3c;font-weight:700;min-height:44px;padding:8px 3px}
+.release-dialog{width:min(92vw,460px);max-height:85vh;overflow:auto;padding:25px;border:1px solid #ded5cf;border-radius:15px;background:#fffdfa;color:#29262a;box-shadow:0 14px 50px #0003}
+.release-dialog::backdrop{background:#29262a66}
+.release-dialog h2{font:500 28px Georgia,serif;margin:0 0 8px}
+.release-dialog .release-version{font-size:13px;color:#716b68;margin:0 0 20px}
+.release-dialog ul{padding-left:20px;line-height:1.6;font-size:14px;margin-bottom:22px}
+.release-dialog li+li{margin-top:8px}
+.release-dialog form{text-align:right}
+@media(max-width:600px){.release-banner{align-items:flex-start;flex-direction:column;padding:12px;margin-bottom:16px}.release-actions{width:100%;justify-content:flex-end}.release-actions button{min-height:44px}.release-footer{margin-top:15px}}

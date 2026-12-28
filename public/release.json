@@ -1,0 +1,9 @@
+{
+  "build": "1.0.0-rc.1",
+  "version": "1.0.0-rc.1",
+  "notes": [
+    "TME Library now checks for updates while the app is open.",
+    "Updates can be applied from Home or the library without interrupting a teaching session.",
+    "The installed app keeps its existing name, logo, and teaching tools."
+  ]
+}
