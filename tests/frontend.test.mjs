@@ -36,14 +36,14 @@ test('resource grouping preserves every version and keeps answer keys, slides, d
 test('launcher, catalog refresh, expanded resource, reader routing and return retain browse state',async()=>{
  const {run,nodes,location,events,docEvents,state}=setup();
  assert.equal(state.requests,0);assert.equal(nodes.launcher.hidden,false);
- nodes.chooseLibrary.onclick();events.hashchange();
+ nodes.chooseAssessments.onclick();events.hashchange();
  await new Promise(resolve=>setImmediate(resolve));
- assert.equal(state.requests,1);assert.equal(nodes.libraryView.hidden,false);
+ assert.equal(state.requests,1);assert.equal(nodes.libraryView.hidden,false);assert.equal(nodes.assessmentTiles.hidden,false);assert.equal(nodes.libraryTiles.hidden,true);assert.equal(nodes.sideAssessments.hidden,false);
  run('browse({grade:"Grade 1",language:"Spanish"})');assert.equal(nodes.count.textContent,'1 resource');
  docEvents.click({target:{closest:()=>({dataset:{index:'0'}})}});assert.match(nodes.list.innerHTML,/data-open="0:1"/);
  docEvents.click({target:{closest:()=>({dataset:{open:'0:1'}})}});events.hashchange();
  assert.equal(nodes.readerView.hidden,false);assert.equal(nodes.libraryView.hidden,true);assert.equal(nodes.readerFrame.src,'/reader/?id=sample-es-long');
- nodes.readerBack.onclick();events.hashchange();assert.equal(state.flushes,1);assert.equal(nodes.browse.hidden,false);assert.equal(nodes.count.textContent,'1 resource');
+ nodes.readerBack.onclick();events.hashchange();assert.equal(state.flushes,1);assert.equal(nodes.browse.hidden,false);assert.equal(nodes.count.textContent,'1 resource');assert.equal(location.hash,'#assessments');
  nodes.libraryBack.onclick();events.hashchange();nodes.chooseStudio.onclick();events.hashchange();
  assert.equal(nodes.studioFrame.src,'/studio/');assert.equal(nodes.launcher.hidden,true);assert.equal(nodes.libraryView.hidden,true);
 });
@@ -70,14 +70,14 @@ for(const path of ['reader','studio'])test(path+' presentation exit slot is adja
 
 test('favorites retain the exact resource variant, filter it, survive reload and can be removed',async()=>{
  const storage=new Map(),a=setup(fixture,storage);await a.run('refreshCatalog()');
- a.run('toggleFavorite("sample-es-long");browse({collection:"favorites"})');
+ a.run('setCatalogScope("assessments");toggleFavorite("sample-es-long");browse({collection:"favorites"})');
  assert.equal(a.run('items.length'),1);assert.equal(a.run('items[0].variants.length'),1);assert.equal(a.run('items[0].variants[0].id'),'sample-es-long');
- const b=setup(fixture,storage);await b.run('refreshCatalog()');b.run('browse({collection:"favorites"})');assert.equal(b.run('items[0].variants[0].id'),'sample-es-long');
+ const b=setup(fixture,storage);await b.run('refreshCatalog()');b.run('setCatalogScope("assessments");browse({collection:"favorites"})');assert.equal(b.run('items[0].variants[0].id'),'sample-es-long');
  b.run('toggleFavorite("sample-es-long")');assert.equal(b.run('items.length'),0);
 });
 test('recent collection deduplicates, orders newest first and filters variants',async()=>{
  const a=setup();await a.run('refreshCatalog()');
- a.run('recordRecent("sample-es-long");recordRecent("sample-answer");recordRecent("sample-es-long");browse({collection:"recent"})');
+ a.run('setCatalogScope("assessments");recordRecent("sample-es-long");recordRecent("sample-answer");recordRecent("sample-es-long");browse({collection:"recent"})');
  assert.equal(a.run('collections.recent.length'),2);assert.equal(a.run('items[0].variants[0].id'),'sample-es-long');
  a.run('criteria.language="English";render()');assert.equal(a.run('items[0].variants[0].id'),'sample-answer');
 });
@@ -87,11 +87,37 @@ test('resource copy uses the exact PDF staging URL and validates non-PDF URLs',(
  assert.throws(()=>run('resourceLink({fileType:"Website",url:"javascript:alert(1)"})'));
 });
 test('returning from reader preserves selected collection and filters; invalid reader messages do not alter recents',async()=>{
- const a=setup();await a.run('refreshCatalog()');a.run('toggleFavorite("sample-es-long");goWorkspace("library")');a.events.hashchange();a.run('browse({collection:"favorites",language:"Spanish",version:"Long"});openResource(items[0].variants[0])');a.events.hashchange();
+ const a=setup();await a.run('refreshCatalog()');a.run('toggleFavorite("sample-es-long");goWorkspace("assessments")');a.events.hashchange();a.run('browse({collection:"favorites",language:"Spanish",version:"Long"});openResource(items[0].variants[0])');a.events.hashchange();
  a.events.message({origin:'https://evil.example',source:a.nodes.readerFrame.contentWindow,data:{type:'tme-resource-opened',id:'sample-es-long'}});assert.equal(a.run('collections.recent.length'),0);
  a.events.message({origin:'https://staging.example',source:a.nodes.readerFrame.contentWindow,data:{type:'tme-resource-opened',id:'sample-es-long'}});assert.equal(a.run('collections.recent[0]'),'sample-es-long');
  a.nodes.readerBack.onclick();a.events.hashchange();assert.equal(a.run('criteria.collection'),'favorites');assert.equal(a.run('criteria.language'),'Spanish');assert.equal(a.run('criteria.version'),'Long');
 });
 test('internal navigation stays on workspace if save guard refuses departure',async()=>{
  const a=setup();a.run('goWorkspace("studio")');a.events.hashchange();a.nodes.studioFrame.contentWindow.studioCanLeave=()=>false;a.run('window.confirm=()=>false;goWorkspace("home")');a.events.hashchange();assert.equal(a.location.hash,'#studio');assert.equal(a.nodes.studioView.hidden,false);
+});
+
+
+test('three destinations separate standalone assessments from i-Ready quizzes, slides and supplemental materials',async()=>{
+ const libraryQuiz=makeRecord('lesson-quiz','English','Standard','Lesson quiz',{grade:'Kindergarten',course:'i-Ready | Unit 1 | Lesson 1',category:'Lesson Quizzes & Unit Assessments',categories:['Lesson Quizzes & Unit Assessments']});
+ const librarySlide=makeRecord('lesson-slide','English','Standard','Lesson classroom slides',{grade:'Kindergarten',course:'i-Ready | Unit 1 | Lesson 1',fileType:'Slides',category:'Slides',categories:['Slides']});
+ const libraryPlan=makeRecord('lesson-plan','English','Standard','Session plan',{category:'Lesson Plan',categories:['Lesson Plan']});
+ const pre=makeRecord('pre-test','Spanish','Abridged','Grade 1 ELA — Pre-Assessment',{category:'Pre-Assessment',categories:['Pre-Assessment']});
+ const both=makeRecord('shared-screener','English','Standard','Quick Phonics Screener',{category:'Pre-Assessment',categories:['Pre-Assessment','Post-Assessment']});
+ const a=setup([...fixture,libraryQuiz,librarySlide,libraryPlan,pre,both]);await a.run('refreshCatalog()');
+ a.nodes.chooseLibrary.onclick();a.events.hashchange();a.run('browse()');
+ assert.equal(a.nodes.catalogTitle.textContent,'TME Library');
+ assert.equal(a.nodes.sideAssessments.hidden,true);assert.equal(a.nodes.assessmentTiles.hidden,true);
+ assert.deepEqual([...a.run('items.flatMap(g=>g.variants.map(v=>v.id))')].sort(),['lesson-plan','lesson-quiz','lesson-slide']);
+ a.run('browse({grade:"Kindergarten",category:"Lesson Quizzes & Unit Assessments"})');
+ assert.equal(a.run('items[0].variants[0].id'),'lesson-quiz');assert.equal(a.nodes.lessonNavigator.hidden,false);
+ a.nodes.switchCatalog.onclick();a.events.hashchange();a.run('browse({category:"phase:interim"})');
+ assert.equal(a.nodes.catalogTitle.textContent,'TME Assessments');assert.equal(a.nodes.sideAssessments.hidden,false);assert.equal(a.nodes.lessonNavigator.hidden,true);
+ assert.equal(a.run('items.flatMap(g=>g.variants).length'),fixture.length);
+ a.run('browse({category:"phase:pre"})');
+ assert.deepEqual([...a.run('items.flatMap(g=>g.variants.map(v=>v.id))')].sort(),['pre-test','shared-screener']);
+ a.run('browse({category:"phase:post"})');assert.equal(a.run('items[0].variants[0].id'),'shared-screener');
+ a.run('browse({category:"Answer keys"})');assert.equal(a.run('items[0].variants[0].id'),'sample-answer');
+ a.run('browse({category:"Slides"})');assert.equal(a.run('items[0].variants[0].id'),'sample-slides');
+ a.nodes.switchCatalog.onclick();a.events.hashchange();a.run('browse()');assert.equal(a.run('items.flatMap(g=>g.variants).length'),3);
+ assert.equal(a.state.requests,1); // both destinations share one catalog and cache
 });

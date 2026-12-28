@@ -1,9 +1,9 @@
 {
-  "build": "1.0.0-rc.1",
-  "version": "1.0.0-rc.1",
+  "build": "1.0.0-rc.2",
+  "version": "1.0.0-rc.2",
   "notes": [
-    "TME Library now checks for updates while the app is open.",
-    "Updates can be applied from Home or the library without interrupting a teaching session.",
-    "The installed app keeps its existing name, logo, and teaching tools."
+    "The homepage now has three workspaces: TME Assessments, TME Library, and TME Teaching Studio.",
+    "Standalone assessments, answer keys, and slides have their own browsing area.",
+    "i-Ready lessons and their quizzes remain in TME Library. The reader and Teaching Studio are unchanged."
   ]
 }

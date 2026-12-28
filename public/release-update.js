@@ -23,7 +23,7 @@
   }
   function safe() {
     const hash = location.hash.slice(1);
-    return (hash === '' || hash === 'home' || hash === 'library') &&
+    return (hash === '' || hash === 'home' || hash === 'library' || hash === 'assessments') &&
       get('readerView').hidden && get('studioView').hidden && !document.fullscreenElement;
   }
   function updateAvailable() { return remote && remote.build !== current.build && remote.build !== dismissed; }
@@ -93,3 +93,4 @@
   setInterval(() => check(), 180000);
   render(); check(true);
 })();
+
