@@ -14,5 +14,6 @@ SHEET_TAB = "Website Card Data"
 RELEASE_MODE = "preview"
 
 [previews.vars]
-SHEET_TAB = "Website Card Data"
-RELEASE_MODE = "public-qa"
+SHEET_TAB = "Kindergarten Pilot Catalog"
+RELEASE_MODE = "kindergarten-qa"
+
