@@ -1,9 +1,9 @@
 {
-  "build": "1.0.0-rc.2",
-  "version": "1.0.0-rc.2",
+  "build": "1.0.0-rc.3",
+  "version": "1.0.0-rc.3",
   "notes": [
-    "The homepage now has three workspaces: TME Assessments, TME Library, and TME Teaching Studio.",
-    "Standalone assessments, answer keys, and slides have their own browsing area.",
-    "i-Ready lessons and their quizzes remain in TME Library. The reader and Teaching Studio are unchanged."
+    "TME Library now opens one curriculum level at a time: grade, subject, language, unit, and lesson.",
+    "Lesson files are grouped by instructional materials, practice, quizzes, and additional resources. Continue your last lesson and navigate between lessons.",
+    "Global search, favorites, recently opened resources, assessments, and Teaching Studio remain available."
   ]
 }

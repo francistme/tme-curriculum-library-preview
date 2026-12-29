@@ -121,3 +121,76 @@ test('three destinations separate standalone assessments from i-Ready quizzes, s
  a.nodes.switchCatalog.onclick();a.events.hashchange();a.run('browse()');assert.equal(a.run('items.flatMap(g=>g.variants).length'),3);
  assert.equal(a.state.requests,1); // both destinations share one catalog and cache
 });
+
+const lessonRecord=(id,subject,language,unit,lesson,category,extra={})=>makeRecord(id,language,'Standard',id,{grade:'Kindergarten',subject,subjects:[subject],course:'i-Ready | '+unit+' | '+lesson,category,categories:[category],...extra});
+const curriculumFixture=[
+ ...fixture,
+ lessonRecord('instruction','Math','English','Unit 1: Counting','Lesson 1: One','Ready Instruction Book'),
+ lessonRecord('practice','Math','English','Unit 1: Counting','Lesson 1: One','Practice & Problem Solving Book'),
+ lessonRecord('quiz','Math','English','Unit 1: Counting','Lesson 1: One','Lesson Quizzes & Unit Assessments'),
+ lessonRecord('activity','Math','English','Unit 1: Counting','Lesson 1: One','Math Center Activities'),
+ lessonRecord('lesson2','Math','English','Unit 1: Counting','Lesson 2: Two','Tools for Instruction'),
+ lessonRecord('lesson10','Math','English','Unit 1: Counting','Lesson 10: Ten','Tools for Instruction'),
+ lessonRecord('opener','Math','English','Unit 1: Counting','Unit 1: Unit Opener','Ready Instruction Book'),
+ lessonRecord('end-unit','Math','English','Unit 1: Counting','Unit 1: End-of-Unit Resources','Lesson Quizzes & Unit Assessments'),
+ lessonRecord('spanish','Math','Spanish','Unidad 1: Contar','Lección 1','Tools for Instruction'),
+ lessonRecord('reading','Reading','English','Unit 1: Reading','Lesson 1: Read','Ready Instruction Book',{subjects:['Reading','Writing']}),
+ lessonRecord('grade-two','Math','English','Unit 2','Lesson 3','Ready Instruction Book',{grade:'Grade 2'}),
+ makeRecord('shared','Not specified','Standard','Shared resource',{grade:'All grades / Shared',subject:'Supplemental',subjects:['Supplemental'],category:'Supplemental',categories:['Supplemental']}),
+];
+test('curriculum index covers every library file, deduplicates Reading/Writing placement, excludes assessment files',async()=>{
+ const a=setup(curriculumFixture);await a.run('refreshCatalog()');
+ const ids=a.run(`(()=>{const walk=n=>[...n.groups.values()].flatMap(g=>g.variants.map(v=>v.id)).concat([...n.children.values()].flatMap(walk));return walk(curriculumRoot)})()`);
+ assert.equal(ids.length,12);assert.equal(new Set(ids).size,12);
+ assert.deepEqual([...a.run('curriculumKeys(curriculumRoot,0)')],['Kindergarten','Grade 2','All grades / Shared']);
+});
+test('curriculum browsing progresses through real grade, subject, language, unit, lesson and categorized files',async()=>{
+ const a=setup(curriculumFixture);a.nodes.chooseLibrary.onclick();a.events.hashchange();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(a.nodes.curriculumHome.hidden,false);assert.equal(a.nodes.assessmentDiscovery.hidden,true);
+ assert.equal(a.nodes.curriculumHeading.textContent,'Choose a grade level');assert.equal(a.run('items.length'),0);
+ const choose=key=>a.run('selectCurriculumChoice('+JSON.stringify(key)+')');
+ choose('Kindergarten');assert.equal(a.nodes.curriculumHeading.textContent,'Choose a subject');
+ choose('Math');assert.equal(a.nodes.curriculumHeading.textContent,'Choose a language');
+ choose('English');assert.equal(a.nodes.curriculumHeading.textContent,'Choose a unit');
+ choose('Unit 1: Counting');
+ assert.equal(a.nodes.curriculumHeading.textContent,'Choose a lesson');
+ assert.deepEqual([...a.run('curriculumChoices')],['Unit 1: Unit Opener','Lesson 1: One','Lesson 2: Two','Lesson 10: Ten','Unit 1: End-of-Unit Resources']);
+ assert.match(a.nodes.curriculumContent.innerHTML,/Other unit materials/);
+ choose('Lesson 1: One');assert.equal(a.nodes.curriculumHeading.textContent,'Lesson 1: One');
+ assert.equal(a.run('items.length'),4);
+ for(const label of ['Instructional materials','Practice &amp; worksheets','Quizzes &amp; assessments','Activities &amp; additional resources']){
+  // Section names are fixed, trusted text; the ampersand may be plain in HTML.
+  assert.ok(a.nodes.curriculumContent.innerHTML.includes(label.replaceAll('&amp;','&')));
+ }
+ assert.doesNotMatch(a.nodes.curriculumContent.innerHTML,/data-open=/);
+ a.run('toggleCurriculumSection("quiz")');assert.match(a.nodes.curriculumContent.innerHTML,/data-open=/);
+ assert.match(a.nodes.curriculumContent.innerHTML,/Lesson Quizzes &amp; Unit Assessments/);
+ assert.doesNotMatch(a.nodes.curriculumContent.innerHTML,/Math Center Activities/);
+ a.run('moveCurriculumLesson("next")');assert.equal(a.nodes.curriculumHeading.textContent,'Lesson 2: Two');assert.equal(a.run('curriculumExpanded.size'),0);
+ a.run('moveCurriculumLesson("next")');assert.equal(a.nodes.curriculumHeading.textContent,'Lesson 10: Ten');
+ a.run('moveCurriculumLesson("next")');assert.equal(a.nodes.curriculumHeading.textContent,'Lesson 10: Ten');
+});
+test('curriculum resume, reader return, favorites and global search work without losing the catalog',async()=>{
+ const store=new Map(),a=setup(curriculumFixture,store);await a.run('refreshCatalog()');a.nodes.chooseLibrary.onclick();a.events.hashchange();
+ const path=['Kindergarten','Math','English','Unit 1: Counting','Lesson 1: One'];
+ a.run('setCurriculumPath('+JSON.stringify(path)+');toggleCurriculumSection("quiz")');
+ const index=a.run('items.findIndex(g=>g.variants[0].id==="quiz")');
+ a.docEvents.click({target:{closest:()=>({dataset:{favorite:index+':0'}})}});assert.equal(a.run('collections.favorites[0]'),'quiz');
+ a.docEvents.click({target:{closest:()=>({dataset:{open:index+':0'}})}});a.events.hashchange();assert.equal(a.nodes.readerFrame.src,'/reader/?id=quiz');
+ a.nodes.readerBack.onclick();a.events.hashchange();assert.deepEqual([...a.run('curriculumPath')],path);assert.equal(a.run('curriculumExpanded.has("quiz")'),true);
+ a.nodes.homeNav.onclick();assert.equal(a.nodes.curriculumHeading.textContent,'Choose a grade level');assert.equal(a.nodes.curriculumResume.hidden,false);
+ a.docEvents.click({target:{closest:()=>({dataset:{cresume:'1'}})}});assert.deepEqual([...a.run('curriculumPath')],path);
+ a.nodes.search.value='spanish';a.nodes.searchForm.onsubmit({preventDefault(){}});assert.equal(a.nodes.browse.hidden,false);assert.deepEqual([...a.run('items.flatMap(g=>g.variants.map(v=>v.id))')],['spanish']);
+ a.run('browse({collection:"favorites"})');assert.equal(a.run('items[0].variants[0].id'),'quiz');
+ assert.equal(a.state.requests,1);
+ const b=setup(curriculumFixture,store);await b.run('refreshCatalog()');b.nodes.chooseLibrary.onclick();b.events.hashchange();assert.equal(b.nodes.curriculumResume.hidden,false);
+ b.docEvents.click({target:{closest:()=>({dataset:{cresume:'1'}})}});assert.deepEqual([...b.run('curriculumPath')],path);
+});
+test('curriculum hides unavailable language choices and supports shared resources and future grades',async()=>{
+ const a=setup(curriculumFixture);await a.run('refreshCatalog()');a.nodes.chooseLibrary.onclick();a.events.hashchange();
+ const choose=key=>a.run('selectCurriculumChoice('+JSON.stringify(key)+')');
+ choose('Kindergarten');choose('Reading');assert.equal(a.nodes.curriculumHeading.textContent,'Choose a unit');assert.equal(a.run('curriculumPath[2]'),'English');
+ a.run('setCurriculumPath(["Kindergarten","Math"])');choose('Spanish');assert.deepEqual([...a.run('curriculumChoices')],['Unidad 1: Contar']);choose('Unidad 1: Contar');choose('Lección 1');assert.equal(a.run('items[0].variants[0].id'),'spanish');
+ a.nodes.homeNav.onclick();choose('All grades / Shared');assert.equal(a.nodes.curriculumHeading.textContent,'General resources');assert.equal(a.run('items[0].variants[0].id'),'shared');
+ a.nodes.homeNav.onclick();choose('Grade 2');choose('Unit 2');choose('Lesson 3');assert.equal(a.run('items[0].variants[0].id'),'grade-two');
+});
