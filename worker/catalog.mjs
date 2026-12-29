@@ -36,6 +36,7 @@ export function presentationReaders(rows,mode){
  const originals=new Set(rows.slice(1).map(r=>str(r[0])));
  const claimed=new Map();
  for(const raw of rows.slice(1)){
+  if(!raw[14])continue;
   const [id,title,grade,subject,course,,,,type,url,,,,status,pdfId,sourceMd5,pdfMd5]=Array.from({length:17},(_,i)=>str(raw[i]));
   if(type!=='Slides'||status!=='Pilot — private review only'||!['Kindergarten','Grade 1'].includes(grade)||!['Math','Reading'].includes(subject)||!course.startsWith('i-Ready | ')||!title||getIdentity(url)!==id||!driveId.test(id)||!driveId.test(pdfId)||originals.has(pdfId)||!md5.test(sourceMd5)||!md5.test(pdfMd5))continue;
   const entry={pdfId,sourceMd5:sourceMd5.toLowerCase(),pdfMd5:pdfMd5.toLowerCase()};

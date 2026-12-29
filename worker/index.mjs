@@ -20,7 +20,7 @@ const json=(body,status=200)=>new Response(JSON.stringify(body),{
 
 const scope='https://www.googleapis.com/auth/spreadsheets.readonly https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/documents.readonly';
 
-let tokenCache=null,catalogCache=null,reviewCache=null;
+let tokenCache=null,catalogCache=null,rawCatalogCache=null,reviewCache=null;
 
 class DiagnosticError extends Error {
  constructor(stage,httpStatus){
@@ -183,40 +183,56 @@ async function rows(env,mode){
  return d.values;
 }
 
-async function catalog(env,mode){
- const key=await digest([
-  env.SHEET_ID,
-  env.SHEET_TAB,
-  mode,
-  env.GOOGLE_SERVICE_ACCOUNT_JSON
- ].join('|'));
+const catalogKey=(env,mode)=>digest([
+ env.SHEET_ID,env.SHEET_TAB,mode,env.GOOGLE_SERVICE_ACCOUNT_JSON
+].join('|'));
 
- if(catalogCache?.key===key&&catalogCache.until>Date.now()){
-  return catalogCache;
- }
+function parseRows(data,mode){
+ try{return parseCatalog(data,mode)}
+ catch{throw new DiagnosticError('CATALOG_SCHEMA_MISMATCH')}
+}
 
+async function catalogData(env,mode,key){
+ if(rawCatalogCache?.key===key&&rawCatalogCache.until>Date.now())return rawCatalogCache;
  const data=await rows(env,mode);
-
- let resources;
-
- try{
-  resources=parseCatalog(data,mode);
- }catch{
-  throw new DiagnosticError('CATALOG_SCHEMA_MISMATCH');
- }
-
+ // Reject an invalid header even when a request targets one particular ID.
+ parseRows(data.slice(0,1),mode);
  const presentations=presentationReaders(data,mode);
- resources=resources.map(r=>presentations.has(r.id)&&r.fileType==='Slides'?{...r,readerAvailable:true}:r);
- catalogCache={
-  key,
-  resources,
-  presentations,
-  allIds:new Set(data.slice(1).map(r=>String(r[0]||'').trim())),
-  until:Date.now()+60000,
-  updatedAt:new Date().toISOString()
- };
+ rawCatalogCache={key,data,presentations,until:Date.now()+60000,updatedAt:new Date().toISOString()};
+ return rawCatalogCache;
+}
 
+async function catalog(env,mode){
+ const key=await catalogKey(env,mode);
+ if(catalogCache?.key===key&&catalogCache.until>Date.now())return catalogCache;
+ const {data,presentations,until,updatedAt}=await catalogData(env,mode,key);
+ const resources=parseRows(data,mode).map(r=>presentations.has(r.id)&&r.fileType==='Slides'?{...r,readerAvailable:true}:r);
+ catalogCache={
+  key,resources,presentations,
+  allIds:new Set(data.slice(1).map(r=>String(r[0]||'').trim())),
+  until,updatedAt
+ };
  return catalogCache;
+}
+
+async function pdfRecord(env,mode,id){
+ // A direct PDF request need not construct and sort thousands of unrelated cards.
+ // Keep the exact same eligibility, deduplication and global mapping conflicts.
+ if(mode!=='kindergarten-qa'){
+  const {resources,presentations}=await catalog(env,mode);
+  const file=resources.find(r=>r.id===id&&(r.fileType==='PDF'||r.fileType==='Slides'&&r.readerAvailable===true));
+  return {file,mapping:presentations.get(id)};
+ }
+ const key=await catalogKey(env,mode);
+ if(catalogCache?.key===key&&catalogCache.until>Date.now()){
+  const {resources,presentations}=catalogCache;
+  return {file:resources.find(r=>r.id===id&&(r.fileType==='PDF'||r.fileType==='Slides'&&r.readerAvailable===true)),mapping:presentations.get(id)};
+ }
+ const {data,presentations}=await catalogData(env,mode,key);
+ const mapping=presentations.get(id);
+ const matching=[data[0],...data.slice(1).filter(r=>String(r[0]??'').trim()===id)];
+ const file=parseRows(matching,mode).find(r=>r.id===id&&(r.fileType==='PDF'||r.fileType==='Slides'&&mapping));
+ return {file,mapping};
 }
 
 const signinHtml=`<!doctype html>
@@ -585,11 +601,7 @@ async function pdf(request,env,mode,id){
   return json({error:'Unknown resource'},404);
  }
 
- const {resources,presentations}=await catalog(env,mode);
-
- const file=resources.find(
-  r=>r.id===id&&(r.fileType==='PDF'||r.fileType==='Slides'&&r.readerAvailable===true)
- );
+ const {file,mapping}=await pdfRecord(env,mode,id);
 
  if(!file){
   return json({
@@ -597,7 +609,7 @@ async function pdf(request,env,mode,id){
   },404);
  }
 
- if(file.fileType==='Slides')return presentationPdf(env,file,presentations.get(id));
+ if(file.fileType==='Slides')return presentationPdf(env,file,mapping);
 
  const original=sourceUrl(file.url);
 

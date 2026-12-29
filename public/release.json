@@ -1,6 +1,6 @@
 {
-  "build": "1.0.0-rc.5",
-  "version": "1.0.0-rc.5",
+  "build": "1.0.0-rc.6",
+  "version": "1.0.0-rc.6",
   "notes": [
     "Kindergarten and Grade 1 curriculum presentations can now open in the Teaching Reader as static slide PDFs.",
     "Use the existing pen, highlight, annotation and presentation tools on each slide, or open the original presentation from Document actions.",
