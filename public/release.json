@@ -1,9 +1,9 @@
 {
-  "build": "1.0.0-rc.3",
-  "version": "1.0.0-rc.3",
+  "build": "1.0.0-rc.4",
+  "version": "1.0.0-rc.4",
   "notes": [
-    "TME Library now opens one curriculum level at a time: grade, subject, language, unit, and lesson.",
-    "Lesson files are grouped by instructional materials, practice, quizzes, and additional resources. Continue your last lesson and navigate between lessons.",
-    "Global search, favorites, recently opened resources, assessments, and Teaching Studio remain available."
+    "Grade 1 is now available in TME Library, with English and Spanish Mathematics, Reading, and program implementation materials.",
+    "Grade 1 follows the same grade, subject, language, unit, and lesson navigation as Kindergarten.",
+    "The TME Assessments and Teaching Studio workflows remain unchanged."
   ]
 }

@@ -21,13 +21,18 @@ const samples=[HEADERS,
 const groups=groupRecords(parseCatalog(samples,'preview'));
 const criteria={grade:'Kindergarten',subject:'',language:'',category:'',version:'',query:'',unit:'',lesson:''};
 const selected=c=>filteredGroups(groups,{...criteria,...c}).flatMap(g=>g.variants).map(v=>v.id);
-test('pilot records appear only in dedicated Kindergarten QA or private preview',()=>{
+test('pilot records appear only in dedicated K–1 QA or private preview',()=>{
  for(const mode of ['public-qa','production']) assert.deepEqual(parseCatalog(samples,mode).map(r=>r.id),['test_resource_id_005']);
  assert.equal(parseCatalog(samples,'preview').length,5);
  assert.equal(parseCatalog(samples,'kindergarten-qa').length,5);
  const outside=row('test_resource_id_006','Math','English','i-Ready | Unit 1 | Lesson 1');
  outside[2]='Grade 1';
- assert.equal(parseCatalog([...samples,outside],'kindergarten-qa').length,5);
+ assert.equal(parseCatalog([...samples,outside],'kindergarten-qa').length,6);
+ for(const mode of ['public-qa','production']) assert.deepEqual(parseCatalog([...samples,outside],mode).map(r=>r.id),['test_resource_id_005']);
+ const grade2=[...outside];grade2[2]='Grade 2';grade2[0]='test_resource_id_008';grade2[9]='https://drive.google.com/file/d/'+grade2[0]+'/view';
+ const unrelated=[...outside];unrelated[0]='test_resource_id_009';unrelated[9]='https://drive.google.com/file/d/'+unrelated[0]+'/view';unrelated[4]='Unrelated course';
+ const wrongSubject=[...outside];wrongSubject[0]='test_resource_id_010';wrongSubject[9]='https://drive.google.com/file/d/'+wrongSubject[0]+'/view';wrongSubject[3]='Supplemental';
+ assert.equal(parseCatalog([...samples,outside,grade2,unrelated,wrongSubject],'kindergarten-qa').length,6);
  assert.equal(parseCatalog([HEADERS,row('test_resource_id_007','Math','English','i-Ready | Unit 1 | Lesson 1','Unknown')],'kindergarten-qa').length,0);
 });
 test('course path only handles explicit i-Ready structured records',()=>{

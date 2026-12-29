@@ -13,9 +13,9 @@ export function parseCatalog(rows,mode='preview'){
  for(const raw of rows.slice(1)){
   const [id,title,grade,subject,course,originalLanguage,version,originalCategory,fileType,url,originalName,gate,note,status]=Array.from({length:14},(_,i)=>str(raw[i]));
   // Pilot status remains ineligible for regular staging and production; the dedicated
-  // Kindergarten QA hostname can show only the explicitly scoped i-Ready pilot rows.
+  // QA hostname can show only the explicitly scoped Kindergarten and Grade 1 i-Ready pilot rows.
   const pilotQA=mode==='kindergarten-qa'&&status==='Pilot — private review only'&&
-   grade==='Kindergarten'&&(subject==='Reading'||subject==='Math')&&course.startsWith('i-Ready | ');
+   ['Kindergarten','Grade 1'].includes(grade)&&(subject==='Reading'||subject==='Math')&&course.startsWith('i-Ready | ');
   if(!id||!title||!sourceUrl(url)||getIdentity(url)!==id||status==='Hide duplicate placement'||(mode!=='preview'&&!publicStatuses.has(status)&&!pilotQA))continue;
   const language=originalLanguage==='English (inferred)'?'English':originalLanguage||'Not specified';
   const category=alias[originalCategory]||originalCategory||(/Lesson Plan/i.test(originalName)?'Lesson Plan':fileType==='Folder'?'Resource collection':'Supplemental');
