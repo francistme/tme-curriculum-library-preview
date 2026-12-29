@@ -1,4 +1,4 @@
-import {parseCatalog,inventoryDocument,driveId,sourceUrl} from './catalog.mjs';
+import {parseCatalog,inventoryDocument,driveId,sourceUrl,presentationReaders} from './catalog.mjs';
 
 const encoder=new TextEncoder(), MAX_PDF=80*1024*1024;
 const API_TIMEOUT=20000, PDF_TIMEOUT=90000;
@@ -148,7 +148,7 @@ async function google(url,env,headers={}){
  },url.includes('alt=media')?PDF_TIMEOUT:API_TIMEOUT);
 }
 
-async function rows(env){
+async function rows(env,mode){
  const sheetId=String(env.SHEET_ID||'').trim();
 
  if(!/^[A-Za-z0-9_-]{15,150}$/.test(sheetId)){
@@ -156,7 +156,7 @@ async function rows(env){
  }
 
  const range="'"+String(env.SHEET_TAB||'Website Card Data')
-  .trim().replace(/'/g,"''")+"'!A1:N";
+  .trim().replace(/'/g,"''")+"'!A1:"+(mode==='kindergarten-qa'?'Q':'N');
 
  const endpoint='https://sheets.googleapis.com/v4/spreadsheets/'+
   encodeURIComponent(sheetId)+'/values/'+encodeURIComponent(range);
@@ -195,7 +195,7 @@ async function catalog(env,mode){
   return catalogCache;
  }
 
- const data=await rows(env);
+ const data=await rows(env,mode);
 
  let resources;
 
@@ -205,9 +205,12 @@ async function catalog(env,mode){
   throw new DiagnosticError('CATALOG_SCHEMA_MISMATCH');
  }
 
+ const presentations=presentationReaders(data,mode);
+ resources=resources.map(r=>presentations.has(r.id)&&r.fileType==='Slides'?{...r,readerAvailable:true}:r);
  catalogCache={
   key,
   resources,
+  presentations,
   allIds:new Set(data.slice(1).map(r=>String(r[0]||'').trim())),
   until:Date.now()+60000,
   updatedAt:new Date().toISOString()
@@ -522,16 +525,70 @@ async function anonymousPdf(link,resourceKey,size){
  return null;
 }
 
+const PPTX_MIME='application/vnd.openxmlformats-officedocument.presentationml.presentation';
+async function anonymousPresentation(link,resourceKey,size){
+ let u=downloadUrl(link);
+ if(!u||!Number.isSafeInteger(size)||size<4)return false;
+ if(resourceKey&&/^[A-Za-z0-9_-]{1,200}$/.test(resourceKey)&&!u.searchParams.has('resourcekey')&&!u.searchParams.has('resourceKey'))u.searchParams.set('resourcekey',resourceKey);
+ try{
+  for(let i=0;i<6;i++){
+   const r=await boundedFetch(u.toString(),{redirect:'manual',headers:{Range:'bytes=0-3',Accept:PPTX_MIME+', application/octet-stream, application/zip'}},PDF_TIMEOUT);
+   if([301,302,303,307,308].includes(r.status)){
+    const next=r.headers.get('location');if(r.body)await r.body.cancel().catch(()=>{});
+    u=next&&downloadUrl(next,u);if(!u)return false;continue;
+   }
+   const ct=(r.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
+   const len=r.headers.get('content-length'),range=r.headers.get('content-range');
+   if(!r.body||![PPTX_MIME,'application/octet-stream','application/zip'].includes(ct)||
+      (r.status===206?range!==('bytes 0-3/'+size):r.status!==200||len!==null&&Number(len)!==size)){
+    if(r.body)await r.body.cancel().catch(()=>{});return false;
+   }
+   const reader=r.body.getReader(),prefix=[];
+   try{
+    while(prefix.length<4){const {done,value}=await reader.read();if(done)break;
+     for(const byte of value){if(prefix.length===4)break;prefix.push(byte)}}
+    return prefix.length===4&&prefix[0]===80&&prefix[1]===75&&prefix[2]===3&&prefix[3]===4;
+   }finally{await reader.cancel().catch(()=>{})}
+  }
+ }catch{return false}
+ return false
+}
+async function presentationPdf(env,file,mapping){
+ // Check the original file on every open. Private or revised sources must never
+ // be served from a derivative just because the service account can read it.
+ const original=sourceUrl(file.url),resourceKey=original?.searchParams.get('resourcekey')||original?.searchParams.get('resourceKey');
+ const extra={};
+ if(resourceKey&&/^[A-Za-z0-9_-]{1,200}$/.test(resourceKey))extra['X-Goog-Drive-Resource-Keys']=file.id+'/'+resourceKey;
+ const api='https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(file.id);
+ const meta=await google(api+'?supportsAllDrives=true&fields=id,mimeType,size,md5Checksum,trashed,webContentLink,capabilities(canDownload),permissions(type,role,view,deleted)',env,extra);
+ if(!meta.ok)return json({error:'The original presentation is not accessible.'},403);
+ const source=await meta.json();
+ if(source.id!==file.id||source.trashed||source.mimeType!==PPTX_MIME||source.capabilities?.canDownload!==true)return json({error:'Google Drive does not confirm access and download permission for the presentation.'},403);
+ if(String(source.md5Checksum||'').toLowerCase()!==mapping.sourceMd5)return json({error:'The original presentation changed. Its PDF copy needs to be refreshed.'},409);
+ let shared=false;
+ try{shared=await publiclyShared(api,env,extra,source.permissions)===true}catch{}
+ if(!shared&&!await anonymousPresentation(source.webContentLink,resourceKey,+source.size))return json({error:'The original presentation is no longer verified for public viewing. You may open it in Drive if you have permission.'},403);
+ const derivedApi='https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(mapping.pdfId);
+ const derivedMeta=await google(derivedApi+'?supportsAllDrives=true&fields=id,mimeType,size,md5Checksum,trashed,capabilities(canDownload)',env);
+ if(!derivedMeta.ok)return json({error:'The converted PDF could not be accessed. Ask your curriculum administrator.'},403);
+ const d=await derivedMeta.json();
+ if(d.id!==mapping.pdfId||d.trashed||d.mimeType!=='application/pdf'||d.capabilities?.canDownload!==true||String(d.md5Checksum||'').toLowerCase()!==mapping.pdfMd5)return json({error:'The converted PDF failed its source or integrity check.'},403);
+ if(!Number.isSafeInteger(+d.size)||+d.size<5||+d.size>MAX_PDF)return json({error:'Converted PDF exceeds the reader size limit or size is unknown.'},413);
+ const media=await google(derivedApi+'?alt=media&supportsAllDrives=true',env);
+ const verified=await validatedPdf(media,+d.size);
+ return verified||json({error:'Converted PDF could not be loaded or verified.'},502);
+}
+
 async function pdf(request,env,mode,id){
 
  if(!driveId.test(id)){
   return json({error:'Unknown resource'},404);
  }
 
- const {resources}=await catalog(env,mode);
+ const {resources,presentations}=await catalog(env,mode);
 
  const file=resources.find(
-  r=>r.id===id&&r.fileType==='PDF'
+  r=>r.id===id&&(r.fileType==='PDF'||r.fileType==='Slides'&&r.readerAvailable===true)
  );
 
  if(!file){
@@ -539,6 +596,8 @@ async function pdf(request,env,mode,id){
    error:'PDF not available in this catalog'
   },404);
  }
+
+ if(file.fileType==='Slides')return presentationPdf(env,file,presentations.get(id));
 
  const original=sourceUrl(file.url);
 

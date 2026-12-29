@@ -194,3 +194,15 @@ test('curriculum hides unavailable language choices and supports shared resource
  a.nodes.homeNav.onclick();choose('All grades / Shared');assert.equal(a.nodes.curriculumHeading.textContent,'General resources');assert.equal(a.run('items[0].variants[0].id'),'shared');
  a.nodes.homeNav.onclick();choose('Grade 2');choose('Unit 2');choose('Lesson 3');assert.equal(a.run('items[0].variants[0].id'),'grade-two');
 });
+
+test('converted curriculum slides use reader and keep original-type cards; untouched assessment slides keep Drive routing',()=>{
+ const a=setup();
+ const converted={...fixture[5],readerAvailable:true,course:'i-Ready | Unit 1 | Lesson 1'};
+ const value=JSON.stringify(converted);
+ assert.equal(a.run('resourceLink('+value+')'),'https://staging.example/#reader/sample-slides');
+ a.run('openResource('+value+')');a.events.hashchange();
+ assert.equal(a.nodes.readerFrame.src,'/reader/?id=sample-slides');
+ assert.equal(a.state.opened,null);
+ assert.equal(a.run('groupRecords(['+value+'])[0].kind'),'Slides');
+ assert.equal(a.run('resourceLink('+JSON.stringify(fixture[5])+')'),fixture[5].url);
+});

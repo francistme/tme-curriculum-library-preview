@@ -1,9 +1,9 @@
 {
-  "build": "1.0.0-rc.4",
-  "version": "1.0.0-rc.4",
+  "build": "1.0.0-rc.5",
+  "version": "1.0.0-rc.5",
   "notes": [
-    "Grade 1 is now available in TME Library, with English and Spanish Mathematics, Reading, and program implementation materials.",
-    "Grade 1 follows the same grade, subject, language, unit, and lesson navigation as Kindergarten.",
-    "The TME Assessments and Teaching Studio workflows remain unchanged."
+    "Kindergarten and Grade 1 curriculum presentations can now open in the Teaching Reader as static slide PDFs.",
+    "Use the existing pen, highlight, annotation and presentation tools on each slide, or open the original presentation from Document actions.",
+    "TME Assessments, original files and the Teaching Studio remain unchanged."
   ]
 }

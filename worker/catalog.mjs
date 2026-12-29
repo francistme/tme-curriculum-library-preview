@@ -1,4 +1,5 @@
 export const HEADERS=['Source ID','Tutor-facing title','Grade display','Library subject','Course','Language','Version','Resource category','File type','Original URL','Original filename','Release gate','Catalog note','Website display status'];
+export const READER_HEADERS=['Reader PDF ID','Source presentation MD5','Reader PDF MD5'];
 export const driveId=/^[A-Za-z0-9_-]{15,150}$/;
 const hosts=new Set(['drive.google.com','docs.google.com','ufli.education.ufl.edu','smarterbalanced.org','www.caaspp-elpac.org']);
 export function sourceUrl(value){try{const u=new URL(value);return u.protocol==='https:'&&hosts.has(u.hostname)&&!u.username&&!u.password?u:null}catch{return null}}
@@ -26,6 +27,25 @@ export function parseCatalog(rows,mode='preview'){
  }
  const ordinal=x=>x==='Kindergarten'?0:Number(x.match(/\d+/)?.[0]||-1);
  return [...map.values()].sort((a,b)=>ordinal(a.grade)-ordinal(b.grade)||a.grade.localeCompare(b.grade)||a.title.localeCompare(b.title)||a.language.localeCompare(b.language));
+}
+// Derivatives are private, explicitly mapped, and allowed only in the dedicated K–1 pilot.
+export function presentationReaders(rows,mode){
+ const map=new Map(),conflicts=new Set();
+ if(mode!=='kindergarten-qa'||READER_HEADERS.some((h,i)=>str(rows[0]?.[14+i])!==h))return map;
+ const md5=/^[a-f0-9]{32}$/i;
+ const originals=new Set(rows.slice(1).map(r=>str(r[0])));
+ const claimed=new Map();
+ for(const raw of rows.slice(1)){
+  const [id,title,grade,subject,course,,,,type,url,,,,status,pdfId,sourceMd5,pdfMd5]=Array.from({length:17},(_,i)=>str(raw[i]));
+  if(type!=='Slides'||status!=='Pilot — private review only'||!['Kindergarten','Grade 1'].includes(grade)||!['Math','Reading'].includes(subject)||!course.startsWith('i-Ready | ')||!title||getIdentity(url)!==id||!driveId.test(id)||!driveId.test(pdfId)||originals.has(pdfId)||!md5.test(sourceMd5)||!md5.test(pdfMd5))continue;
+  const entry={pdfId,sourceMd5:sourceMd5.toLowerCase(),pdfMd5:pdfMd5.toLowerCase()};
+  const previous=map.get(id);
+  if(previous&&JSON.stringify(previous)!==JSON.stringify(entry))conflicts.add(id);
+  if(claimed.has(pdfId)&&claimed.get(pdfId)!==id){conflicts.add(id);conflicts.add(claimed.get(pdfId))}
+  claimed.set(pdfId,id);map.set(id,entry);
+ }
+ for(const id of conflicts)map.delete(id);
+ return map;
 }
 export function inventoryDocument(doc){
  const links=new Map();function walk(node){if(!node||typeof node!=='object')return;
