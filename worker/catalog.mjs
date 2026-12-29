@@ -14,9 +14,9 @@ export function parseCatalog(rows,mode='preview'){
  for(const raw of rows.slice(1)){
   const [id,title,grade,subject,course,originalLanguage,version,originalCategory,fileType,url,originalName,gate,note,status]=Array.from({length:14},(_,i)=>str(raw[i]));
   // Pilot status remains ineligible for regular staging and production; the dedicated
-  // QA hostname can show only the explicitly scoped Kindergarten and Grade 1 i-Ready pilot rows.
+  // QA hostname can show only the explicitly scoped Kindergarten, Grade 1 and Grade 2 i-Ready pilot rows.
   const pilotQA=mode==='kindergarten-qa'&&status==='Pilot — private review only'&&
-   ['Kindergarten','Grade 1'].includes(grade)&&(subject==='Reading'||subject==='Math')&&course.startsWith('i-Ready | ');
+   (['Kindergarten','Grade 1'].includes(grade)&&['Reading','Math'].includes(subject)||grade==='Grade 2'&&['Reading','Writing','Math'].includes(subject))&&course.startsWith('i-Ready | ');
   if(!id||!title||!sourceUrl(url)||getIdentity(url)!==id||status==='Hide duplicate placement'||(mode!=='preview'&&!publicStatuses.has(status)&&!pilotQA))continue;
   const language=originalLanguage==='English (inferred)'?'English':originalLanguage||'Not specified';
   const category=alias[originalCategory]||originalCategory||(/Lesson Plan/i.test(originalName)?'Lesson Plan':fileType==='Folder'?'Resource collection':'Supplemental');
@@ -28,7 +28,7 @@ export function parseCatalog(rows,mode='preview'){
  const ordinal=x=>x==='Kindergarten'?0:Number(x.match(/\d+/)?.[0]||-1);
  return [...map.values()].sort((a,b)=>ordinal(a.grade)-ordinal(b.grade)||a.grade.localeCompare(b.grade)||a.title.localeCompare(b.title)||a.language.localeCompare(b.language));
 }
-// Derivatives are private, explicitly mapped, and allowed only in the dedicated K–1 pilot.
+// Derivatives are private, explicitly mapped, and allowed only in the dedicated K–2 pilot.
 export function presentationReaders(rows,mode){
  const map=new Map(),conflicts=new Set();
  if(mode!=='kindergarten-qa'||READER_HEADERS.some((h,i)=>str(rows[0]?.[14+i])!==h))return map;
@@ -38,7 +38,7 @@ export function presentationReaders(rows,mode){
  for(const raw of rows.slice(1)){
   if(!raw[14])continue;
   const [id,title,grade,subject,course,,,,type,url,,,,status,pdfId,sourceMd5,pdfMd5]=Array.from({length:17},(_,i)=>str(raw[i]));
-  if(type!=='Slides'||status!=='Pilot — private review only'||!['Kindergarten','Grade 1'].includes(grade)||!['Math','Reading'].includes(subject)||!course.startsWith('i-Ready | ')||!title||getIdentity(url)!==id||!driveId.test(id)||!driveId.test(pdfId)||originals.has(pdfId)||!md5.test(sourceMd5)||!md5.test(pdfMd5))continue;
+  if(type!=='Slides'||status!=='Pilot — private review only'||!(['Kindergarten','Grade 1'].includes(grade)&&['Math','Reading'].includes(subject)||grade==='Grade 2'&&['Reading','Writing','Math'].includes(subject))||!course.startsWith('i-Ready | ')||!title||getIdentity(url)!==id||!driveId.test(id)||!driveId.test(pdfId)||originals.has(pdfId)||!md5.test(sourceMd5)||!md5.test(pdfMd5))continue;
   const entry={pdfId,sourceMd5:sourceMd5.toLowerCase(),pdfMd5:pdfMd5.toLowerCase()};
   const previous=map.get(id);
   if(previous&&JSON.stringify(previous)!==JSON.stringify(entry))conflicts.add(id);
