@@ -434,7 +434,9 @@ function groupRecords(records){
 const isAssessment=c=>/assessment|diagnostic|test/i.test(c);
 function lessonPath(course){
  const parts=str(course).split(' | ');
- return parts.length===3&&parts[0]==='i-Ready'&&parts[1]&&parts[2]?{unit:parts[1],lesson:parts[2]}:null;
+ if(parts[0]==='SBAC'&&parts.length===2&&parts[1]==='Assessment Practice')return {unit:'Assessment Practice',lesson:'SBAC'};
+ // Retain the hierarchy for nested i-Ready practice collections.
+ return parts.length>=3&&parts[0]==='i-Ready'&&parts[1]&&parts[2]?{unit:parts[1],lesson:parts.slice(2).join(' | ')}:null;
 }
 function isTmeAssessment(group,v){
  if(lessonPath(group.course))return false;

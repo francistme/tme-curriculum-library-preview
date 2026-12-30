@@ -7,6 +7,10 @@ export function getIdentity(url){const u=sourceUrl(url);if(!u)return null;if(['d
 const str=x=>String(x??'').trim();
 // Existing catalog rows are publishable; unknown, blank, and hidden statuses fail closed.
 const publicStatuses=new Set(['Candidate — source/access QA pending','Approved for tutor release']);
+const pilotScope=(grade,subject,course,category)=>(
+ ((['Kindergarten','Grade 1'].includes(grade)&&['Reading','Math'].includes(subject))||
+  (['Grade 2','Grade 3'].includes(grade)&&['Reading','Writing','Math'].includes(subject)))&&course.startsWith('i-Ready | ')
+ )||(grade==='Grade 3'&&['Math','Writing'].includes(subject)&&course==='SBAC | Assessment Practice'&&category==='Assessment Practice');
 const alias={'Pre-Test':'Pre-Assessment','Post-Test':'Post-Assessment','Pre-Test Answer Key':'Pre-Assessment Answer Key','Post-Test Answer Key':'Post-Assessment Answer Key'};
 export function parseCatalog(rows,mode='preview'){
  if(!Array.isArray(rows)||HEADERS.some((h,i)=>str(rows[0]?.[i]).toLowerCase().replace(/[^a-z0-9]/g,'')!==h.toLowerCase().replace(/[^a-z0-9]/g,'')))throw Error('Catalog schema mismatch');
@@ -14,9 +18,9 @@ export function parseCatalog(rows,mode='preview'){
  for(const raw of rows.slice(1)){
   const [id,title,grade,subject,course,originalLanguage,version,originalCategory,fileType,url,originalName,gate,note,status]=Array.from({length:14},(_,i)=>str(raw[i]));
   // Pilot status remains ineligible for regular staging and production; the dedicated
-  // QA hostname can show only the explicitly scoped Kindergarten, Grade 1 and Grade 2 i-Ready pilot rows.
+  // QA hostname can show only the explicitly scoped Kindergarten through Grade 3 pilot rows (including the explicitly scoped Grade 3 SBAC practice rows).
   const pilotQA=mode==='kindergarten-qa'&&status==='Pilot — private review only'&&
-   (['Kindergarten','Grade 1'].includes(grade)&&['Reading','Math'].includes(subject)||grade==='Grade 2'&&['Reading','Writing','Math'].includes(subject))&&course.startsWith('i-Ready | ');
+   pilotScope(grade,subject,course,originalCategory);
   if(!id||!title||!sourceUrl(url)||getIdentity(url)!==id||status==='Hide duplicate placement'||(mode!=='preview'&&!publicStatuses.has(status)&&!pilotQA))continue;
   const language=originalLanguage==='English (inferred)'?'English':originalLanguage||'Not specified';
   const category=alias[originalCategory]||originalCategory||(/Lesson Plan/i.test(originalName)?'Lesson Plan':fileType==='Folder'?'Resource collection':'Supplemental');
@@ -28,7 +32,7 @@ export function parseCatalog(rows,mode='preview'){
  const ordinal=x=>x==='Kindergarten'?0:Number(x.match(/\d+/)?.[0]||-1);
  return [...map.values()].sort((a,b)=>ordinal(a.grade)-ordinal(b.grade)||a.grade.localeCompare(b.grade)||a.title.localeCompare(b.title)||a.language.localeCompare(b.language));
 }
-// Derivatives are private, explicitly mapped, and allowed only in the dedicated K–2 pilot.
+// Derivatives are private, explicitly mapped, and allowed only in the dedicated K–3 pilot.
 export function presentationReaders(rows,mode){
  const map=new Map(),conflicts=new Set();
  if(mode!=='kindergarten-qa'||READER_HEADERS.some((h,i)=>str(rows[0]?.[14+i])!==h))return map;
@@ -38,13 +42,20 @@ export function presentationReaders(rows,mode){
  for(const raw of rows.slice(1)){
   if(!raw[14])continue;
   const [id,title,grade,subject,course,,,,type,url,,,,status,pdfId,sourceMd5,pdfMd5]=Array.from({length:17},(_,i)=>str(raw[i]));
-  if(type!=='Slides'||status!=='Pilot — private review only'||!(['Kindergarten','Grade 1'].includes(grade)&&['Math','Reading'].includes(subject)||grade==='Grade 2'&&['Reading','Writing','Math'].includes(subject))||!course.startsWith('i-Ready | ')||!title||getIdentity(url)!==id||!driveId.test(id)||!driveId.test(pdfId)||originals.has(pdfId)||!md5.test(sourceMd5)||!md5.test(pdfMd5))continue;
+  if(type!=='Slides'||status!=='Pilot — private review only'||!pilotScope(grade,subject,course,'')||!course.startsWith('i-Ready | ')||!title||getIdentity(url)!==id||!driveId.test(id)||!driveId.test(pdfId)||originals.has(pdfId)||!md5.test(sourceMd5)||!md5.test(pdfMd5))continue;
   const entry={pdfId,sourceMd5:sourceMd5.toLowerCase(),pdfMd5:pdfMd5.toLowerCase()};
   const previous=map.get(id);
   if(previous&&JSON.stringify(previous)!==JSON.stringify(entry))conflicts.add(id);
-  if(claimed.has(pdfId)&&claimed.get(pdfId)!==id){conflicts.add(id);conflicts.add(claimed.get(pdfId))}
-  claimed.set(pdfId,id);map.set(id,entry);
+  // Reuse only when BOTH the original source checksum and derivative checksum match.
+  // Keep all claimants for each asset; if any fingerprint conflicts, reject every claimant.
+  const fingerprint=entry.sourceMd5+':'+entry.pdfMd5;
+  if(!claimed.has(pdfId))claimed.set(pdfId,{fingerprint,ids:new Set(),conflict:false});
+  const claim=claimed.get(pdfId);
+  claim.ids.add(id);
+  if(claim.fingerprint!==fingerprint)claim.conflict=true;
+  map.set(id,entry);
  }
+ for(const claim of claimed.values())if(claim.conflict)for(const id of claim.ids)conflicts.add(id);
  for(const id of conflicts)map.delete(id);
  return map;
 }
