@@ -17,6 +17,8 @@ test('runtime source is required, validated, and never enabled in public release
  assert.equal(toolkitSource({TOOLKIT_HUB_SOURCE:'not-valid'}),null);
  assert.equal(toolkitEnabled({TOOLKIT_ENABLED:'true'},'preview'),false);
  assert.equal(toolkitEnabled(env,'preview'),true);
+ assert.equal(toolkitEnabled(env,'toolkit-qa'),false);
+ assert.equal(toolkitEnabled({...env,TOOLKIT_PUBLIC_QA:'true'},'toolkit-qa'),true);
  for(const mode of ['kindergarten-qa','public-qa','production'])assert.equal(toolkitEnabled(env,mode),false);
 });
 test('selected source tab must match and only listed Google Docs are eligible',()=>{
@@ -36,6 +38,21 @@ test('candidate stays authenticated even when private pilot catalog uses Grade 3
  const req=new Request(privateHost+'/api/features',{headers:{Cookie:cookie}});
  assert.deepEqual(await (await worker.fetch(req,bindings)).json(),{toolkits:true});
  assert.deepEqual(await (await worker.fetch(req,{...bindings,TOOLKIT_HUB_SOURCE:undefined})).json(),{toolkits:false});
+});
+test('password-free Toolkit access is restricted to the approved QA hostname; masterfile stays private',async()=>{
+ const candidate='https://toolkit-hub-preview-tme-curriculum-library-preview.tutor-guide.workers.dev';
+ const staging='https://phase-6-staging-tme-curriculum-library-preview.tutor-guide.workers.dev';
+ const bindings={...env,RELEASE_MODE:'kindergarten-qa',TOOLKIT_PUBLIC_QA:'true',ASSETS:{fetch:async()=>new Response('static')}};
+ const get=(host,path,overrides={})=>worker.fetch(new Request(host+path),{...bindings,...overrides});
+ assert.equal((await get(candidate,'/')).status,200);
+ assert.deepEqual(await (await get(candidate,'/api/health')).json(),{status:'ok',mode:'toolkit-qa'});
+ assert.deepEqual(await (await get(candidate,'/api/features')).json(),{toolkits:true});
+ assert.equal((await get(candidate,'/api/masterfile-review')).status,404);
+ assert.deepEqual(await (await get(candidate,'/api/features',{TOOLKIT_HUB_SOURCE:undefined})).json(),{toolkits:false});
+ assert.equal((await get(candidate,'/api/features',{TOOLKIT_PUBLIC_QA:'false'})).status,401);
+ assert.equal((await get('https://arbitrary-preview.example','/api/features')).status,401);
+ assert.deepEqual(await (await get(staging,'/api/features')).json(),{toolkits:false});
+ assert.deepEqual(await (await get(candidate,'/api/features',{RELEASE_MODE:'production'})).json(),{toolkits:false});
 });
 test('source allowlist, revision-bound image proxy and secret-free responses',async()=>{
  const svc=createToolkitService({source,google:async url=>{

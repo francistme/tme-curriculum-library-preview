@@ -15,9 +15,9 @@ export function toolkitSource(env) {
   return {id:parts[0],tabId:parts[1]};
 }
 export function toolkitEnabled(env,mode) {
-  // The password-free staging release modes are intentionally excluded.
-  // This feature requires the outer Worker preview authentication + explicit enabling.
-  return mode==='preview'&&env.TOOLKIT_ENABLED==='true'&&Boolean(toolkitSource(env));
+  // Only the specifically authorized Toolkit QA hostname or authenticated preview.
+  // Other public release modes remain excluded.
+  return (mode==='preview'||(mode==='toolkit-qa'&&env.TOOLKIT_PUBLIC_QA==='true'))&&env.TOOLKIT_ENABLED==='true'&&Boolean(toolkitSource(env));
 }
 async function boundedBytes(response,max) {
   const length=Number(response.headers.get('Content-Length')||0);

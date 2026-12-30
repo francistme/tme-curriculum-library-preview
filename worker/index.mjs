@@ -742,24 +742,28 @@ export default {
 
   const u=new URL(request.url);
 
-  // Password-free QA modes are restricted to the existing, authorized staging hostname.
+  // Password-free QA modes are restricted to explicitly authorized preview hostnames.
   const publicQA=env.RELEASE_MODE==='public-qa'&&
    u.hostname==='phase-6-staging-tme-curriculum-library-preview.tutor-guide.workers.dev';
   const kindergartenQA=env.RELEASE_MODE==='kindergarten-qa'&&
    u.hostname==='phase-6-staging-tme-curriculum-library-preview.tutor-guide.workers.dev';
 
+  const toolkitQA=env.RELEASE_MODE==='kindergarten-qa'&&env.TOOLKIT_PUBLIC_QA==='true'&&
+   u.hostname==='toolkit-hub-preview-tme-curriculum-library-preview.tutor-guide.workers.dev';
+
   const mode=env.RELEASE_MODE==='production'
    ?'production'
-   :kindergartenQA
+   :toolkitQA
+    ?'toolkit-qa'
+    :kindergartenQA
     ?'kindergarten-qa'
     :publicQA
      ?'public-qa'
      :'preview';
 
-  // A separate authenticated Toolkit preview uses the existing Grade 3 pilot
-  // catalog rules, including verified slide mappings. Its authentication remains
-  // governed by mode, not catalogMode.
-  const catalogMode=mode==='preview'&&env.RELEASE_MODE==='kindergarten-qa'&&env.TOOLKIT_ENABLED==='true'?'kindergarten-qa':mode;
+  // Toolkit QA uses the verified Grade 3 pilot catalog; all other preview
+  // aliases keep their previous authentication policy.
+  const catalogMode=mode==='toolkit-qa'||(mode==='preview'&&env.RELEASE_MODE==='kindergarten-qa'&&env.TOOLKIT_ENABLED==='true')?'kindergarten-qa':mode;
   const path=u.pathname;
 
   if(
@@ -910,7 +914,7 @@ export default {
   }
 
   // Guard direct Toolkit asset paths, including encoded URL segments. The actual
-  // private documents remain behind the API allowlist and authentication above.
+  // documents remain behind the source allowlist and environment gate above.
   let assetPath=path;
   try{assetPath=decodeURIComponent(path)}catch{}
   if(/^\/toolkits(?:\/|$)/i.test(assetPath)&&!toolkitEnabled(env,mode)){
