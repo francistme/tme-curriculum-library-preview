@@ -11,10 +11,16 @@ test('derivative mapping is staging-only, explicitly scoped and rejects conflict
  assert.equal(presentationReaders([header,row()],'kindergarten-qa').size,1);
  for(const mode of ['preview','production','public-qa'])assert.equal(presentationReaders([header,row()],mode).size,0);
  assert.equal(presentationReaders([HEADERS,row()],'kindergarten-qa').size,0);
- assert.equal(presentationReaders([header,row(SOURCE,'Grade 2')],'kindergarten-qa').size,0);
+ assert.equal(presentationReaders([header,row(SOURCE,'Grade 2')],'kindergarten-qa').size,1);
+ assert.equal(presentationReaders([header,row(SOURCE,'Grade 3')],'kindergarten-qa').size,1);
+ assert.equal(presentationReaders([header,row(SOURCE,'Grade 4')],'kindergarten-qa').size,0);
  assert.equal(presentationReaders([header,row(SOURCE,'Kindergarten','')],'kindergarten-qa').size,0);
  assert.equal(presentationReaders([header,row(SOURCE,'Kindergarten','i-Ready | Unit 1 | Lesson 1','Candidate — source/access QA pending')],'kindergarten-qa').size,0);
- assert.equal(presentationReaders([header,row(),row(SOURCE2)],'kindergarten-qa').size,0);
+ assert.equal(presentationReaders([header,row(),row(SOURCE2)],'kindergarten-qa').size,2);
+ const mismatchSource=row(SOURCE2);mismatchSource[15]='00000000000000000000000000000000';
+ assert.equal(presentationReaders([header,row(),mismatchSource],'kindergarten-qa').size,0);
+ const mismatchPdf=row(SOURCE2);mismatchPdf[16]='00000000000000000000000000000000';
+ assert.equal(presentationReaders([header,row(),mismatchPdf],'kindergarten-qa').size,0);
  const other=row(SOURCE2);other[8]='PDF';other[0]=DERIVATIVE;other[9]=url(DERIVATIVE);
  assert.equal(presentationReaders([header,row(),other],'kindergarten-qa').size,0);
  const invalid=row();invalid[15]='';assert.equal(presentationReaders([header,invalid],'kindergarten-qa').size,0);

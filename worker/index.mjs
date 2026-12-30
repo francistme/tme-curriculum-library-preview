@@ -1,3 +1,4 @@
+import {createToolkitService,toolkitEnabled,toolkitSource} from './toolkit-api.mjs';
 import {parseCatalog,inventoryDocument,driveId,sourceUrl,presentationReaders} from './catalog.mjs';
 
 const encoder=new TextEncoder(), MAX_PDF=80*1024*1024;
@@ -21,6 +22,7 @@ const json=(body,status=200)=>new Response(JSON.stringify(body),{
 const scope='https://www.googleapis.com/auth/spreadsheets.readonly https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/documents.readonly';
 
 let tokenCache=null,catalogCache=null,rawCatalogCache=null,reviewCache=null;
+let toolkitService=null,toolkitIdentity=null;
 
 class DiagnosticError extends Error {
  constructor(stage,httpStatus){
@@ -754,6 +756,10 @@ export default {
      ?'public-qa'
      :'preview';
 
+  // A separate authenticated Toolkit preview uses the existing Grade 3 pilot
+  // catalog rules, including verified slide mappings. Its authentication remains
+  // governed by mode, not catalogMode.
+  const catalogMode=mode==='preview'&&env.RELEASE_MODE==='kindergarten-qa'&&env.TOOLKIT_ENABLED==='true'?'kindergarten-qa':mode;
   const path=u.pathname;
 
   if(
@@ -820,13 +826,28 @@ export default {
 
    try{
 
+    if(path==='/api/toolkits'||path.startsWith('/api/toolkits/')){
+     if(!toolkitEnabled(env,mode))return json({error:'Not found'},404);
+     const source=toolkitSource(env);
+     const identity=await digest(JSON.stringify([env.GOOGLE_SERVICE_ACCOUNT_JSON||'',source.id,source.tabId]));
+     if(!toolkitService||toolkitIdentity!==identity){
+      toolkitService=createToolkitService({google,source});
+      toolkitIdentity=identity;
+     }
+     return await toolkitService.handle(request,env);
+    }
+
+    if(path==='/api/features'){
+     return json({toolkits:toolkitEnabled(env,mode)});
+    }
+
     if(path==='/api/health'){
      return json({status:'ok',mode});
     }
 
     if(path==='/api/catalog'){
 
-     const result=await catalog(env,mode);
+     const result=await catalog(env,catalogMode);
 
      return json({
       mode,
@@ -838,7 +859,7 @@ export default {
 
     if(path.startsWith('/api/pdf/')){
      return await pdf(
-      request,env,mode,path.slice('/api/pdf/'.length)
+      request,env,catalogMode,path.slice('/api/pdf/'.length)
      );
     }
 
@@ -888,6 +909,13 @@ export default {
    }
   }
 
+  // Guard direct Toolkit asset paths, including encoded URL segments. The actual
+  // private documents remain behind the API allowlist and authentication above.
+  let assetPath=path;
+  try{assetPath=decodeURIComponent(path)}catch{}
+  if(/^\/toolkits(?:\/|$)/i.test(assetPath)&&!toolkitEnabled(env,mode)){
+   return headersFor(new Response('Not found',{status:404}),mode);
+  }
   return headersFor(await env.ASSETS.fetch(request),mode);
  }
 };

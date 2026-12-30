@@ -14,12 +14,12 @@ const fixture=[
  makeRecord('sample-slides','English','Abridged','Grade 1 ELA — Interim Assessment Slides',{fileType:'Slides',category:'Slides',categories:['Slides']}),
  makeRecord('sample-second','English','Abridged','Grade 1 ELA — Interim Assessment'),
 ];
-function setup(records=fixture,storage=new Map()){
- const nodes={};for(const m of html.matchAll(/id="([^"]+)"/g)){const set=new Set;nodes[m[1]]={hidden:['browse','libraryView','studioView','readerView'].includes(m[1]),value:'',innerHTML:'',textContent:'',classList:{add:k=>set.add(k),remove:k=>set.delete(k),contains:k=>set.has(k)},setAttribute(){},removeAttribute(){},focus(){},contentWindow:{readerFlush(){state.flushes++}}};}
+function setup(records=fixture,storage=new Map(),toolkits=false){
+ const nodes={};for(const m of html.matchAll(/id="([^"]+)"/g)){const set=new Set;nodes[m[1]]={hidden:['browse','libraryView','studioView','readerView'].includes(m[1]),value:'',innerHTML:'',textContent:'',classList:{add:k=>set.add(k),remove:k=>set.delete(k),contains:k=>set.has(k),toggle:(k,on)=>{if(on===undefined)on=!set.has(k);if(on)set.add(k);else set.delete(k);return on}},setAttribute(){},removeAttribute(){},focus(){},contentWindow:{readerFlush(){state.flushes++}}};}
  const events={},docEvents={},state={flushes:0,fetchFail:false,opened:null,requests:0};
  let hash='';const location={origin:'https://staging.example',get href(){return this.origin+'/'+hash},get hash(){return hash},set hash(v){hash=v.startsWith('#')?v:'#'+v}},document={getElementById:id=>nodes[id],querySelectorAll:()=>[],querySelector:()=>null,addEventListener:(k,fn)=>docEvents[k]=fn,visibilityState:'visible'};
  const window={scrollTo(){},matchMedia:()=>({matches:true}),addEventListener:(k,fn)=>events[k]=fn,open:(...args)=>state.opened=args};
- const context=vm.createContext({document,window,location,URL,console,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},clearTimeout,setTimeout,setInterval(){},fetch:async(path)=>{state.requests++;assert.equal(path,'/api/catalog');return {ok:!state.fetchFail,json:async()=>({resources:records})}}});
+ const context=vm.createContext({document,window,location,URL,AbortSignal,console,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},clearTimeout,setTimeout,setInterval(){},fetch:async(path)=>{if(path==='/api/features')return {ok:true,json:async()=>({toolkits})};state.requests++;assert.equal(path,'/api/catalog');return {ok:!state.fetchFail,json:async()=>({resources:records})}}});
  const run=code=>vm.runInContext(code,context);run(script);
  return {nodes,location,events,docEvents,state,run};
 }
@@ -205,4 +205,11 @@ test('converted curriculum slides use reader and keep original-type cards; untou
  assert.equal(a.state.opened,null);
  assert.equal(a.run('groupRecords(['+value+'])[0].kind'),'Slides');
  assert.equal(a.run('resourceLink('+JSON.stringify(fixture[5])+')'),fixture[5].url);
+});
+
+test('private feature discovery reveals the fourth workspace without changing the existing catalog request path',async()=>{
+ const a=setup(fixture,new Map(),true);await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(a.nodes.chooseToolkits.hidden,false);assert.equal(a.state.requests,0);
+ a.nodes.chooseToolkits.onclick();a.events.hashchange();assert.equal(a.nodes.toolkitView.hidden,false);assert.equal(a.nodes.toolkitFrame.src,'/toolkits/');
+ a.nodes.toolkitBack.onclick();a.events.hashchange();assert.equal(a.nodes.launcher.hidden,false);
 });
