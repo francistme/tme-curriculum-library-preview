@@ -19,7 +19,7 @@ function setup(records=fixture,storage=new Map(),toolkits=false){
  const events={},docEvents={},state={flushes:0,fetchFail:false,opened:null,requests:0};
  let hash='';const location={origin:'https://staging.example',get href(){return this.origin+'/'+hash},get hash(){return hash},set hash(v){hash=v.startsWith('#')?v:'#'+v}},document={getElementById:id=>nodes[id],querySelectorAll:()=>[],querySelector:()=>null,addEventListener:(k,fn)=>docEvents[k]=fn,visibilityState:'visible'};
  const window={scrollTo(){},matchMedia:()=>({matches:true}),addEventListener:(k,fn)=>events[k]=fn,open:(...args)=>state.opened=args};
- const context=vm.createContext({document,window,location,URL,AbortSignal,console,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},clearTimeout,setTimeout,setInterval(){},fetch:async(path)=>{if(path==='/api/features')return {ok:true,json:async()=>({toolkits})};state.requests++;assert.equal(path,'/api/catalog');return {ok:!state.fetchFail,json:async()=>({resources:records})}}});
+ const context=vm.createContext({document,window,location,URL,AbortSignal,console,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},clearTimeout,setTimeout,setInterval(){},fetch:async(path)=>{if(path==='/api/features')return {ok:true,json:async()=>({toolkits})};state.requests++;assert.equal(path,'/api/catalog?page=0');return {ok:!state.fetchFail,json:async()=>({resources:records})}}});
  const run=code=>vm.runInContext(code,context);run(script);
  return {nodes,location,events,docEvents,state,run};
 }

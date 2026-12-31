@@ -709,15 +709,49 @@ function render(){
  }).join('')||'<div class="empty">'+(catalogLoading&&!catalogLoaded?'Connecting to the curriculum catalog…':catalogError&&!catalogLoaded?'Unable to load resources. Use Retry above.':!DATA.length?'No curriculum resources are available yet.':criteria.collection?(criteria.collection==='favorites'?'No saved resources match these filters.':'No recently opened resources match these filters.'):'No matching resources. Try a different filter.')+'</div>';
  $('pager').innerHTML=items.length>12?'<button id="prev" '+(page===1?'disabled':'')+'>Previous</button> Page '+page+' of '+maxPage+' <button id="next" '+(page===maxPage?'disabled':'')+'>Next</button>':'';
 }
+// Merge the same placements across Worker pages before grouping variants.
+function mergeCatalogPages(pages){
+ const map=new Map();
+ for(const records of pages)for(const r of records){
+  const key=JSON.stringify([r.id,r.grade,r.course,r.language,r.version]);
+  const prev=map.get(key);
+  if(!prev){map.set(key,{...r,subjects:[...(r.subjects||[])],categories:[...(r.categories||[])]});continue}
+  prev.subjects=unique([...prev.subjects,...(r.subjects||[])]);
+  prev.categories=unique([...prev.categories,...(r.categories||[])]);
+  if(r.readerAvailable===true)prev.readerAvailable=true;
+ }
+ return [...map.values()];
+}
+async function fetchCatalogResources(){
+ const fetchPage=async (page,lastRow)=>{
+  const response=await fetch('/api/catalog?page='+page+(lastRow?'&lastRow='+lastRow:''),{cache:'no-store',credentials:'same-origin'});
+  if(!response.ok)throw Error('Catalog unavailable');
+  const data=await response.json();
+  if(!Array.isArray(data.resources))throw Error('Invalid catalog response');
+  return data;
+ };
+ const first=await fetchPage(0);
+ // Older/non-paginated deployments still return the original response.
+ if(first.nextPage===undefined||first.nextPage===null)return first.resources;
+ const pages=[first.resources];
+ const maxPage=Math.min(199,Math.ceil((first.lastRow-1)/first.pageSize)-1);
+ if(!Number.isInteger(maxPage)||maxPage<1)throw Error('Invalid catalog row limit');
+ let next=first.nextPage;
+ while(next!==null){
+  if(!Number.isInteger(next)||next<1||next>=200)throw Error('Invalid catalog page');
+  const batch=await Promise.all([next,next+1,next+2].filter(p=>p<=maxPage).map(p=>fetchPage(p,first.lastRow)));
+  let done=false;
+  for(const page of batch){pages.push(page.resources);if(page.nextPage===null){done=true;break}}
+  next=done?null:batch.at(-1).nextPage;
+ }
+ return mergeCatalogPages(pages);
+}
 async function refreshCatalog(){
  if(catalogLoading)return;
  catalogLoading=true;catalogError=false;if(!catalogLoaded)setStatus('Connecting to curriculum catalog…');
  if(!$('browse').hidden)render();
  try{
-  const response=await fetch('/api/catalog',{cache:'no-store',credentials:'same-origin'});
-  if(!response.ok)throw Error('Catalog unavailable');
-  const data=await response.json();if(!Array.isArray(data.resources))throw Error('Invalid catalog response');
-  DATA=groupRecords(data.resources);curriculumRoot=curriculumIndex(DATA);catalogLoaded=true;updateOptions();
+  DATA=groupRecords(await fetchCatalogResources());curriculumRoot=curriculumIndex(DATA);catalogLoaded=true;updateOptions();
   for(const k of ['grade','subject','category','language','version'])$(k).value=criteria[k];
   setStatus(DATA.length?'':'No curriculum resources are available yet.',!DATA.length);
  }catch(err){catalogError=true;setStatus(catalogLoaded?'Could not refresh the catalog. Showing the last loaded resources.':'Unable to connect to the curriculum catalog. Please try again.',true)}

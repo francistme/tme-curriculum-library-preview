@@ -23,6 +23,8 @@ const scope='https://www.googleapis.com/auth/spreadsheets.readonly https://www.g
 
 let tokenCache=null,catalogCache=null,rawCatalogCache=null,reviewCache=null;
 let toolkitService=null,toolkitIdentity=null;
+const CATALOG_PAGE_SIZE=500, CATALOG_MAX_PAGES=200;
+const catalogPages=new Map();
 
 class DiagnosticError extends Error {
  constructor(stage,httpStatus){
@@ -183,6 +185,44 @@ async function rows(env,mode){
  }
 
  return d.values;
+}
+
+// Dedicated staging catalog pages bound CPU and response size. The full catalog
+// and global PDF authorization remain available for legacy clients.
+async function catalogPage(env,mode,page,lastRow){
+ const key=await catalogKey(env,mode)+':'+page+':'+(lastRow||'auto');
+ const cached=catalogPages.get(key);
+ if(cached&&cached.until>Date.now())return cached.payload;
+ const sheetId=String(env.SHEET_ID||'').trim();
+ if(!driveId.test(sheetId))throw new DiagnosticError('SHEET_ID_MISSING_OR_INVALID');
+ const tabName=String(env.SHEET_TAB||'Website Card Data').trim();
+ const tab="'"+tabName.replace(/'/g,"''")+"'";
+ if(!lastRow){
+  const meta=await google('https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(sheetId)+'?fields=sheets(properties(title,gridProperties(rowCount)))',env);
+  if(!meta.ok)throw new DiagnosticError('SHEETS_REQUEST_REJECTED',meta.status);
+  const grid=(await meta.json()).sheets?.find(s=>s.properties?.title===tabName)?.properties?.gridProperties?.rowCount;
+  if(!Number.isInteger(grid)||grid<1)throw new DiagnosticError('SHEETS_VALUES_MISSING');
+  lastRow=grid;
+ }
+ const first=2+page*CATALOG_PAGE_SIZE,end=Math.min(first+CATALOG_PAGE_SIZE-1,lastRow);
+ if(first>lastRow)return {resources:[],count:0,nextPage:null,lastRow,pageSize:CATALOG_PAGE_SIZE};
+ const params=new URLSearchParams();
+ params.append('ranges',tab+'!A1:Q1');
+ params.append('ranges',tab+'!A'+first+':Q'+end);
+ const response=await google('https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(sheetId)+'/values:batchGet?'+params,env);
+ if(!response.ok)throw new DiagnosticError('SHEETS_REQUEST_REJECTED',response.status);
+ const data=await response.json();
+ if(!Array.isArray(data.valueRanges)||!Array.isArray(data.valueRanges[0]?.values))throw new DiagnosticError('SHEETS_VALUES_MISSING');
+ const raw=data.valueRanges[1]?.values||[];
+ const records=[data.valueRanges[0].values[0],...raw];
+ const presentations=presentationReaders(records,mode);
+ const resources=parseRows(records,mode).map(r=>presentations.has(r.id)&&r.fileType==='Slides'?{...r,readerAvailable:true}:r);
+ const payload={resources,count:resources.length,nextPage:end<lastRow?page+1:null,lastRow,pageSize:CATALOG_PAGE_SIZE};
+ // Reader availability is a UI hint: /api/pdf still validates global
+ // derivative conflicts, the original source revision and access permissions.
+ if(catalogPages.size>=40)catalogPages.delete(catalogPages.keys().next().value);
+ catalogPages.set(key,{until:Date.now()+60000,payload});
+ return payload;
 }
 
 const catalogKey=(env,mode)=>digest([
@@ -851,7 +891,13 @@ export default {
     }
 
     if(path==='/api/catalog'){
-
+     if(mode==='toolkit-qa'&&u.searchParams.has('page')){
+      const pageValue=u.searchParams.get('page');
+      if(!/^(0|[1-9][0-9]{0,2})$/.test(pageValue)||Number(pageValue)>=CATALOG_MAX_PAGES)return json({error:'Invalid catalog page'},400);
+      const lastRow=Number(u.searchParams.get('lastRow')||0);
+      if(!Number.isInteger(lastRow)||lastRow<0||lastRow>100001)return json({error:'Invalid catalog row limit'},400);
+      return json({mode,...await catalogPage(env,catalogMode,Number(pageValue),lastRow)});
+     }
      const result=await catalog(env,catalogMode);
 
      return json({
