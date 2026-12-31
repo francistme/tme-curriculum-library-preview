@@ -39,7 +39,7 @@ test('candidate stays authenticated even when private pilot catalog uses Grade 3
  assert.deepEqual(await (await worker.fetch(req,bindings)).json(),{toolkits:true});
  assert.deepEqual(await (await worker.fetch(req,{...bindings,TOOLKIT_HUB_SOURCE:undefined})).json(),{toolkits:false});
 });
-test('password-free Toolkit access is restricted to the approved QA hostname; masterfile stays private',async()=>{
+test('password-free Toolkit access is restricted to the approved QA hostnames; masterfile stays private',async()=>{
  const candidate='https://toolkit-hub-preview-tme-curriculum-library-preview.tutor-guide.workers.dev';
  const staging='https://phase-6-staging-tme-curriculum-library-preview.tutor-guide.workers.dev';
  const bindings={...env,RELEASE_MODE:'kindergarten-qa',TOOLKIT_PUBLIC_QA:'true',ASSETS:{fetch:async()=>new Response('static')}};
@@ -51,7 +51,12 @@ test('password-free Toolkit access is restricted to the approved QA hostname; ma
  assert.deepEqual(await (await get(candidate,'/api/features',{TOOLKIT_HUB_SOURCE:undefined})).json(),{toolkits:false});
  assert.equal((await get(candidate,'/api/features',{TOOLKIT_PUBLIC_QA:'false'})).status,401);
  assert.equal((await get('https://arbitrary-preview.example','/api/features')).status,401);
- assert.deepEqual(await (await get(staging,'/api/features')).json(),{toolkits:false});
+ assert.deepEqual(await (await get(staging,'/api/features')).json(),{toolkits:true});
+ assert.deepEqual(await (await get(staging,'/api/health')).json(),{status:'ok',mode:'toolkit-qa'});
+ assert.equal((await get(staging,'/api/masterfile-review')).status,404);
+ assert.deepEqual(await (await get(staging,'/api/features',{TOOLKIT_PUBLIC_QA:'false'})).json(),{toolkits:false});
+ assert.deepEqual(await (await get(staging,'/api/features',{TOOLKIT_HUB_SOURCE:undefined})).json(),{toolkits:false});
+ assert.deepEqual(await (await get(staging,'/api/features',{TOOLKIT_ENABLED:'false'})).json(),{toolkits:false});
  assert.deepEqual(await (await get(candidate,'/api/features',{RELEASE_MODE:'production'})).json(),{toolkits:false});
 });
 test('source allowlist, revision-bound image proxy and secret-free responses',async()=>{

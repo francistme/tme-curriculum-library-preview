@@ -749,7 +749,8 @@ export default {
    u.hostname==='phase-6-staging-tme-curriculum-library-preview.tutor-guide.workers.dev';
 
   const toolkitQA=env.RELEASE_MODE==='kindergarten-qa'&&env.TOOLKIT_PUBLIC_QA==='true'&&
-   u.hostname==='toolkit-hub-preview-tme-curriculum-library-preview.tutor-guide.workers.dev';
+   (u.hostname==='toolkit-hub-preview-tme-curriculum-library-preview.tutor-guide.workers.dev'||
+    u.hostname==='phase-6-staging-tme-curriculum-library-preview.tutor-guide.workers.dev');
 
   const mode=env.RELEASE_MODE==='production'
    ?'production'
