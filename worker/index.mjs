@@ -908,6 +908,14 @@ export default {
      });
     }
 
+    if(path.startsWith('/api/catalog/resource/')){
+     const id=path.slice('/api/catalog/resource/'.length);
+     if(!driveId.test(id))return json({error:'Unknown resource'},404);
+     const {file,mapping}=await pdfRecord(env,catalogMode,id);
+     if(!file)return json({error:'PDF not available in this catalog'},404);
+     return json({record:file.fileType==='Slides'&&mapping?{...file,readerAvailable:true}:file});
+    }
+
     if(path.startsWith('/api/pdf/')){
      return await pdf(
       request,env,catalogMode,path.slice('/api/pdf/'.length)

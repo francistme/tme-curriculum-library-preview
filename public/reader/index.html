@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-EvurO6Pnjj8vjFwVpYMin+nn0sVrPsJKlpjk2lx53LI=' 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-KBb6ZhitEzeG1ek6eGyn0/HhVGkM8RigJMkb0lqOgFE=' 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TME Curriculum Teaching Reader</title>
@@ -686,8 +686,8 @@ async function init(){
  if(config.id){
   $('readerEmptyTitle').textContent='Opening curriculum PDF…';$('readerEmptyText').textContent='Retrieving the original document. No download is needed.';
   try{
-   const catalogResponse=await fetch('/api/catalog',{credentials:'same-origin',cache:'no-store'});if(!catalogResponse.ok)throw Error(catalogResponse.status===401||catalogResponse.status===403?'The catalog is not accessible.':'The curriculum catalog is temporarily unavailable.');
-   const catalog=await catalogResponse.json(),record=catalog.resources.find(r=>r.id===config.id&&(r.fileType==='PDF'||r.fileType==='Slides'&&r.readerAvailable===true));if(!record)throw Error('PDF is not available in the catalog');
+   const catalogResponse=await fetch('/api/catalog/resource/'+encodeURIComponent(config.id),{credentials:'same-origin',cache:'no-store'});if(!catalogResponse.ok)throw Error(catalogResponse.status===401||catalogResponse.status===403?'The catalog is not accessible.':'The curriculum catalog is temporarily unavailable.');
+   const {record}=await catalogResponse.json();if(!record||record.id!==config.id||!(record.fileType==='PDF'||record.fileType==='Slides'&&record.readerAvailable===true))throw Error('PDF is not available in the catalog');
    $('documentTitle').textContent=record.title;original.href=record.url;original.hidden=false;original.textContent=record.fileType==='Slides'?'Original presentation ↗':'Original PDF ↗';if(record.fileType==='Slides')$('readerEmptyText').textContent='Retrieving the converted slide PDF. No download is needed.';
    const response=await fetch('/api/pdf/'+encodeURIComponent(record.id),{credentials:'same-origin',cache:'no-store'});
    if(!response.ok){const detail=await response.json().catch(()=>({}));throw Error(detail.error||({403:'The original PDF cannot be accessed.',404:'This PDF is no longer available.',429:'The document service is busy. Try again shortly.'}[response.status]||'The document service could not retrieve this PDF.'))}

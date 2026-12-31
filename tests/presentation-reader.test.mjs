@@ -45,6 +45,9 @@ test('staging presentation PDF checks original revision and sharing before acces
  try{
   // Exercise the cold direct route before constructing the full catalog.
   const cold=await worker.fetch(req('/api/pdf/'+SOURCE),env);assert.equal(cold.status,200);assert.equal(await cold.text(),bytes);assert.equal(media,1);media=0;
+  const target=await worker.fetch(req('/api/catalog/resource/'+SOURCE),env),targetData=await target.json();
+  assert.equal(target.status,200);assert.equal(targetData.record.id,SOURCE);assert.equal(targetData.record.readerAvailable,true);
+  assert.ok(!JSON.stringify(targetData).includes(DERIVATIVE));assert.equal((await worker.fetch(req('/api/catalog/resource/'+DERIVATIVE),env)).status,404);
   const api=await worker.fetch(req('/api/catalog'),env),data=await api.json();
   assert.equal(data.resources[0].fileType,'Slides');assert.equal(data.resources[0].readerAvailable,true);assert.ok(!JSON.stringify(data).includes(DERIVATIVE));assert.ok(!JSON.stringify(data).includes(PDF_MD5));
   assert.equal((await worker.fetch(req('/api/pdf/'+DERIVATIVE),env)).status,404);
